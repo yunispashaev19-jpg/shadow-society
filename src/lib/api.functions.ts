@@ -19,6 +19,7 @@ const settingsSchema = z
     resultsSeconds: z.number().int().min(5).max(60).optional(),
     anonymousVoting: z.boolean().optional(),
     voiceEnabled: z.boolean().optional(),
+    stakeCoins: z.number().int().min(1_000).max(50_000_000).optional(),
   })
   .partial();
 

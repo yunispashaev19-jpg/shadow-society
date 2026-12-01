@@ -21,7 +21,12 @@ export interface GameSettings {
   resultsSeconds: number;
   anonymousVoting: boolean;
   voiceEnabled: boolean;
+  stakeCoins: number;
 }
+
+/** Per-player stake range for a match, in coins. */
+export const MIN_STAKE = 1_000;
+export const MAX_STAKE = 50_000_000;
 
 export const DEFAULT_SETTINGS: GameSettings = {
   mafiaCount: 2,
@@ -33,6 +38,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   resultsSeconds: 12,
   anonymousVoting: false,
   voiceEnabled: false,
+  stakeCoins: MIN_STAKE,
 };
 
 export const MIN_PLAYERS = 4;
@@ -68,6 +74,7 @@ export function normalizeSettings(raw: unknown, playerCount: number): GameSettin
     resultsSeconds: clamp(input.resultsSeconds, 5, 60, DEFAULT_SETTINGS.resultsSeconds),
     anonymousVoting: input.anonymousVoting ?? false,
     voiceEnabled: input.voiceEnabled ?? false,
+    stakeCoins: clamp(input.stakeCoins, MIN_STAKE, MAX_STAKE, MIN_STAKE),
   };
 }
 
@@ -270,4 +277,10 @@ export function computeRewards(input: {
   if (input.role !== "civilian") xp += 10;
   const coins = Math.round(xp * (input.won ? 1.2 : 0.6));
   return { xp, coins };
+}
+
+/** Winners split the whole pot evenly (floor); leftovers stay with the house. */
+export function splitPot(stake: number, players: number, winners: number): number {
+  if (winners <= 0) return 0;
+  return Math.floor((stake * players) / winners);
 }

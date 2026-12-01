@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Check, Search, UserPlus, X, Users } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import { PlayerWinnings } from "@/components/player-winnings";
 import { PlayerAvatar } from "@/components/player-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +47,7 @@ function FriendsPage() {
   function playerRow(p: Player, controls: React.ReactNode) {
     return <li key={p.id} className="flex flex-wrap items-center gap-3 border-b border-border py-4">
       <PlayerAvatar name={p.username} avatarKey={p.avatar_key} frameKey={p.frame_key} size="sm" />
-      <div className="min-w-0 flex-1"><p className="break-all font-semibold">{p.username}</p><p className="break-all font-mono text-xs text-muted-foreground">{p.id}</p></div>
+      <div className="min-w-0 flex-1"><p className="break-all font-semibold">{p.username}</p><p className="break-all font-mono text-xs text-muted-foreground">{p.id}</p><PlayerWinnings playerId={p.id} compact /></div>
       <div className="flex flex-wrap items-center gap-2">{controls}</div>
     </li>;
   }

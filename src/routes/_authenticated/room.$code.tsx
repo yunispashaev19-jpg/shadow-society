@@ -284,6 +284,27 @@ function RoomPage() {
               />
             </div>
 
+            <div className="mt-4 space-y-2">
+              <Label htmlFor="stake" className="flex justify-between">
+                <span>Stake per player</span>
+                <span className="text-muted-foreground">Pot: {(settings.stakeCoins * Math.max(players.length, 1)).toLocaleString()}</span>
+              </Label>
+              <select
+                id="stake"
+                className="h-10 w-full border border-input bg-surface px-3 text-sm"
+                value={settings.stakeCoins}
+                disabled={!isHost || busy}
+                onChange={(e) =>
+                  guard(() => doSettings({ data: { roomId: data.id, settings: { stakeCoins: Number(e.target.value) } } }))
+                }
+              >
+                {STAKE_OPTIONS.map((v) => (
+                  <option key={v} value={v}>{v.toLocaleString()} coins</option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">Winners split the pot evenly.</p>
+            </div>
+
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Toggle
                 id="detective"
@@ -378,6 +399,8 @@ interface PlayerRow {
   is_ready: boolean;
   profiles: { username: string; avatar_key: string; frame_key: string; level: number } | null;
 }
+
+const STAKE_OPTIONS = [1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000];
 
 function SettingSlider({
   label,

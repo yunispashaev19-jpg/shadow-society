@@ -21,6 +21,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           description: string
           icon?: string
@@ -45,6 +46,7 @@ export type Database = {
           room_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           channel?: Database["public"]["Enums"]["chat_channel"]
           content: string
@@ -96,6 +98,7 @@ export type Database = {
           session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           coins: number
@@ -130,6 +133,7 @@ export type Database = {
           requester_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -172,6 +176,7 @@ export type Database = {
           round: number
           target_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -224,10 +229,11 @@ export type Database = {
           id: string
           kind: string
           message: string
-          payload: Json
+          payload: NonNullable<Json>
           phase: Database["public"]["Enums"]["game_phase"]
           round: number
         }
+        ComputedFields: never
         Insert: {
           audience?: string | null
           created_at?: string
@@ -235,7 +241,7 @@ export type Database = {
           id?: string
           kind: string
           message: string
-          payload?: Json
+          payload?: NonNullable<Json>
           phase: Database["public"]["Enums"]["game_phase"]
           round: number
         }
@@ -246,7 +252,7 @@ export type Database = {
           id?: string
           kind?: string
           message?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           phase?: Database["public"]["Enums"]["game_phase"]
           round?: number
         }
@@ -270,6 +276,7 @@ export type Database = {
           seat: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alive?: boolean
           eliminated_round?: number | null
@@ -311,6 +318,7 @@ export type Database = {
           role: Database["public"]["Enums"]["game_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           game_id: string
           role: Database["public"]["Enums"]["game_role"]
@@ -347,10 +355,11 @@ export type Database = {
           phase_ends_at: string
           room_id: string
           round: number
-          settings: Json
+          settings: NonNullable<Json>
           version: number
           winner: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ended_at?: string | null
@@ -359,7 +368,7 @@ export type Database = {
           phase_ends_at?: string
           room_id: string
           round?: number
-          settings?: Json
+          settings?: NonNullable<Json>
           version?: number
           winner?: string | null
         }
@@ -371,7 +380,7 @@ export type Database = {
           phase_ends_at?: string
           room_id?: string
           round?: number
-          settings?: Json
+          settings?: NonNullable<Json>
           version?: number
           winner?: string | null
         }
@@ -387,21 +396,22 @@ export type Database = {
       }
       match_chat_analyses: {
         Row: {
-          analysis: Json
+          analysis: NonNullable<Json>
           created_at: string
           game_id: string
           message_count: number
           requested_by: string
         }
+        ComputedFields: never
         Insert: {
-          analysis: Json
+          analysis: NonNullable<Json>
           created_at?: string
           game_id: string
           message_count?: number
           requested_by: string
         }
         Update: {
-          analysis?: Json
+          analysis?: NonNullable<Json>
           created_at?: string
           game_id?: string
           message_count?: number
@@ -430,17 +440,20 @@ export type Database = {
           created_at: string
           game_id: string
           id: string
+          pot_won: number
           role: Database["public"]["Enums"]["game_role"]
           survived: boolean
           user_id: string
           won: boolean
           xp_earned: number
         }
+        ComputedFields: never
         Insert: {
           coins_earned?: number
           created_at?: string
           game_id: string
           id?: string
+          pot_won?: number
           role: Database["public"]["Enums"]["game_role"]
           survived?: boolean
           user_id: string
@@ -452,6 +465,7 @@ export type Database = {
           created_at?: string
           game_id?: string
           id?: string
+          pot_won?: number
           role?: Database["public"]["Enums"]["game_role"]
           survived?: boolean
           user_id?: string
@@ -494,6 +508,7 @@ export type Database = {
           wins: number
           xp: number
         }
+        ComputedFields: never
         Insert: {
           avatar_key?: string
           civilian_games?: number
@@ -541,6 +556,7 @@ export type Database = {
           reporter_id: string
           room_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -591,6 +607,7 @@ export type Database = {
           seat: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_ready?: boolean
@@ -636,9 +653,10 @@ export type Database = {
           is_private: boolean
           max_players: number
           name: string
-          settings: Json
+          settings: NonNullable<Json>
           status: Database["public"]["Enums"]["room_status"]
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -648,7 +666,7 @@ export type Database = {
           is_private?: boolean
           max_players?: number
           name: string
-          settings?: Json
+          settings?: NonNullable<Json>
           status?: Database["public"]["Enums"]["room_status"]
         }
         Update: {
@@ -660,7 +678,7 @@ export type Database = {
           is_private?: boolean
           max_players?: number
           name?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           status?: Database["public"]["Enums"]["room_status"]
         }
         Relationships: [
@@ -689,6 +707,7 @@ export type Database = {
           price: number
           rarity: string
         }
+        ComputedFields: never
         Insert: {
           description: string
           id: string
@@ -716,6 +735,7 @@ export type Database = {
           reference: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -748,6 +768,7 @@ export type Database = {
           unlocked_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achievement_id: string
           unlocked_at?: string
@@ -781,6 +802,7 @@ export type Database = {
           item_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acquired_at?: string
           item_id: string
@@ -869,7 +891,7 @@ export type Database = {
       is_game_participant: { Args: { _game_id: string }; Returns: boolean }
       is_room_member: { Args: { _room_id: string }; Returns: boolean }
       list_friends: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_key: string
           frame_key: string
@@ -879,6 +901,15 @@ export type Database = {
           requester_id: string
           status: string
           username: string
+        }[]
+      }
+      player_winnings: {
+        Args: { _player: string }
+        Returns: {
+          all_time: number
+          season: number
+          season_end: string
+          season_start: string
         }[]
       }
       search_players: {

@@ -13,7 +13,7 @@ import { purchaseItem, updateProfile } from "@/lib/api.functions";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { COIN_PACKS, ENTRY_FEE_COINS } from "@/lib/economy";
+import { COIN_PACKS, MAX_STAKE_COINS, MIN_STAKE_COINS } from "@/lib/economy";
 import { confirmCoinPurchase, createCoinCheckout } from "@/lib/payments.functions";
 
 function CoinPacks({ onCredited }: { onCredited: () => Promise<unknown> }) {
@@ -218,7 +218,7 @@ function ShopPage() {
       <CoinPacks onCredited={async () => refreshProfile()} />
 
       <p className="mt-8 text-xs text-muted-foreground">
-        Each match costs {ENTRY_FEE_COINS} coins. Coins buy cosmetics and match entries only — never
+        Match stakes range from {MIN_STAKE_COINS.toLocaleString()} to {MAX_STAKE_COINS.toLocaleString()} coins. Coins buy cosmetics and match entries only — never
         gameplay advantages. Payments are confirmed with the payment provider on the server before coins are added.
       </p>
     </AppShell>

@@ -12,6 +12,7 @@ import {
   assignRoles,
   checkWin,
   computeRewards,
+  splitPot,
   levelForXp,
   nextPhase,
   normalizeSettings,
@@ -243,9 +244,6 @@ export async function updateRoomSettings(input: {
 
 // ------------------------------------------------------------------- start
 
-/** Coins each player pays to enter a match. */
-export const ENTRY_FEE = 100;
-
 export async function startGame(input: { userId: string; roomId: string }) {
   const { data: room } = await sb().from("rooms").select("*").eq("id", input.roomId).maybeSingle();
   if (!room) fail("Room not found.");
@@ -307,14 +305,14 @@ export async function startGame(input: { userId: string; roomId: string }) {
   const { error: feeError } = await sb().rpc("charge_entry_fees", {
     _game_id: game.id,
     _user_ids: roster.map((p) => p.user_id),
-    _fee: ENTRY_FEE,
+    _fee: settings.stakeCoins,
   });
   if (feeError) {
     await sb().from("rooms").update({ status: "lobby", current_game_id: null }).eq("id", room.id);
     await sb().from("game_roles").delete().eq("game_id", game.id);
     await sb().from("game_players").delete().eq("game_id", game.id);
     await sb().from("games").delete().eq("id", game.id);
-    fail(`Every player needs at least ${ENTRY_FEE} coins to play.`);
+    fail(`Every player needs at least ${settings.stakeCoins.toLocaleString("en-US")} coins to play.`);
   }
 
   await logEvent(game.id, 1, "night", "phase", "Night falls. The town sleeps.");
@@ -608,15 +606,21 @@ async function endGame(gameId: string, winner: "mafia" | "town", round: number) 
   );
 
   const roster = await loadRoster(gameId);
+  const { data: gameRow } = await sb().from("games").select("settings").eq("id", gameId).maybeSingle();
+  const stake = normalizeSettings(gameRow?.settings, roster.length).stakeCoins;
+  const winnersCount = roster.filter((p) => (p.role === "mafia" ? "mafia" : "town") === winner).length;
+  const share = splitPot(stake, roster.length, winnersCount);
   for (const player of roster) {
     const team = player.role === "mafia" ? "mafia" : "town";
     const won = team === winner;
-    const rewards = computeRewards({
+    const base = computeRewards({
       won,
       survived: player.alive,
       role: player.role,
       rounds: round,
     });
+    const potWon = won ? share : 0;
+    const rewards = { xp: base.xp, coins: base.coins + potWon };
     await sb().from("match_results").upsert(
       {
         game_id: gameId,
@@ -626,6 +630,7 @@ async function endGame(gameId: string, winner: "mafia" | "town", round: number) 
         survived: player.alive,
         xp_earned: rewards.xp,
         coins_earned: rewards.coins,
+        pot_won: potWon,
       },
       { onConflict: "game_id,user_id" },
     );

@@ -43,6 +43,13 @@
       "when": 1793268425845,
       "tag": "0005_player_identity_and_friends",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796147702733,
+      "tag": "0006_stakes_and_season_winnings",
+      "breakpoints": true
     }
   ]
 }

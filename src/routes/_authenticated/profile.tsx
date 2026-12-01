@@ -4,6 +4,7 @@ import { Award } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { PlayerAvatar } from "@/components/player-avatar";
+import { PlayerWinnings } from "@/components/player-winnings";
 import { NicknameForm } from "@/components/nickname-form";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -107,6 +108,8 @@ function ProfilePage() {
           </div>
         </div>
       </section>
+
+      <section className="mt-6"><PlayerWinnings playerId={profile.id} /></section>
 
       <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label={t("profile.games")} value={profile.games_played} />

@@ -139,6 +139,8 @@ const en = {
   "profile.level": "Level",
   "profile.games": "Games",
   "profile.wins": "Wins",
+  "winnings.allTime": "All-time winnings",
+  "winnings.season": "Season winnings",
   "profile.winRate": "Win rate",
   "profile.favRole": "Favourite role",
   "profile.history": "Match history",

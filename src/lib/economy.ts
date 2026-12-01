@@ -1,5 +1,7 @@
 /** Shared, browser-safe coin economy constants. Prices are enforced on the server. */
-export const ENTRY_FEE_COINS = 100;
+/** Players choose a per-match stake in this range. */
+export const MIN_STAKE_COINS = 1_000;
+export const MAX_STAKE_COINS = 50_000_000;
 export const REWARDED_VIDEO_COINS = 1450;
 
 export type CoinPack = { id: string; coins: number; cents: number };

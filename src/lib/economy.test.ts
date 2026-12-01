@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { COIN_PACKS, ENTRY_FEE_COINS, REWARDED_VIDEO_COINS, findPack } from "./economy";
+import { COIN_PACKS, MIN_STAKE_COINS, MAX_STAKE_COINS, REWARDED_VIDEO_COINS, findPack } from "./economy";
 
 describe("coin economy", () => {
-  it("match entry costs 100 coins", () => expect(ENTRY_FEE_COINS).toBe(100));
+  it("stake ranges from 1,000 to 50,000,000 coins", () => {
+    expect(MIN_STAKE_COINS).toBe(1_000);
+    expect(MAX_STAKE_COINS).toBe(50_000_000);
+  });
   it("rewarded video grants 1450 coins", () => expect(REWARDED_VIDEO_COINS).toBe(1450));
   it("pack prices match the price list", () => {
     expect(COIN_PACKS.map((p) => [p.coins, p.cents])).toEqual([
