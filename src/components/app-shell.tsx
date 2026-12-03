@@ -52,8 +52,8 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
               <Link
                 key={item.to}
                 to={item.to}
-                className="rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
-                activeProps={{ className: "bg-surface-2 text-foreground" }}
+                className="rounded-xl px-3 py-2 font-display text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+                activeProps={{ className: "btn-3d btn-felt text-foreground" }}
               >
                 {t(item.key)}
               </Link>
@@ -61,7 +61,7 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-semibold sm:inline-flex">
+            <span className="hidden items-center gap-1.5 btn-3d btn-felt px-3 py-1.5 text-sm sm:inline-flex">
               <Coins className="size-4 text-warning" aria-hidden />
               {profile?.coins ?? 0}
             </span>
@@ -104,10 +104,12 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
             <Link
               key={item.to}
               to={item.to}
-              className="flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium text-muted-foreground transition-colors"
-              activeProps={{ className: "text-foreground" }}
+              className="group flex flex-col items-center gap-1 py-2 text-[10px] font-semibold text-muted-foreground transition-colors"
+              activeProps={{ className: "text-primary active" }}
             >
-              <item.icon className="size-5" aria-hidden />
+              <span className="grid size-9 place-items-center rounded-xl group-[.active]:btn-3d group-[.active]:btn-gold">
+                <item.icon className="size-5" aria-hidden />
+              </span>
               {t(item.key)}
             </Link>
           ))}

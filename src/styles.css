@@ -11,8 +11,8 @@
  */
 
 @theme inline {
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -64,30 +64,33 @@
   --color-sidebar-border: var(--border);
   --color-sidebar-ring: var(--ring);
 
-  --shadow-panel: 0 1px 0 0 oklch(1 0 0 / 6%) inset, 0 24px 60px -30px oklch(0 0 0 / 80%);
+  --shadow-panel: 0 1px 0 0 oklch(1 0 0 / 12%) inset, 0 6px 0 0 oklch(0 0 0 / 22%), 0 20px 40px -20px oklch(0 0 0 / 60%);
   --shadow-glow: 0 0 0 1px oklch(0.78 0.1 80 / 30%), 0 18px 40px -20px oklch(0 0 0 / 70%);
 }
 
 :root {
-  --radius: 0.4rem;
+  --radius: 0.9rem;
 
-  --background: oklch(0.155 0.006 60);
-  --foreground: oklch(0.93 0.018 85);
-  --surface: oklch(0.19 0.007 60);
-  --surface-2: oklch(0.235 0.008 60);
-  --card: oklch(0.185 0.007 60);
-  --card-foreground: oklch(0.93 0.018 85);
-  --popover: oklch(0.2 0.008 60);
-  --popover-foreground: oklch(0.93 0.018 85);
+  --background: oklch(0.21 0.045 165);
+  --foreground: oklch(0.97 0.012 95);
+  --surface: oklch(0.26 0.05 165);
+  --surface-2: oklch(0.31 0.055 165);
+  --card: oklch(0.25 0.048 165);
+  --card-foreground: oklch(0.97 0.012 95);
+  --popover: oklch(0.25 0.048 165);
+  --popover-foreground: oklch(0.97 0.012 95);
 
-  --primary: oklch(0.78 0.1 80);
-  --primary-foreground: oklch(0.17 0.01 60);
-  --secondary: oklch(0.25 0.008 60);
-  --secondary-foreground: oklch(0.93 0.018 85);
-  --muted: oklch(0.23 0.007 60);
-  --muted-foreground: oklch(0.68 0.015 75);
-  --accent: oklch(0.5 0.15 25);
-  --accent-foreground: oklch(0.95 0.015 85);
+  --primary: oklch(0.8 0.16 75);
+  --primary-deep: oklch(0.6 0.15 55);
+  --primary-foreground: oklch(0.25 0.06 50);
+  --secondary: oklch(0.36 0.06 165);
+  --secondary-deep: oklch(0.22 0.04 165);
+  --secondary-foreground: oklch(0.97 0.012 95);
+  --muted: oklch(0.29 0.045 165);
+  --muted-foreground: oklch(0.78 0.03 140);
+  --accent: oklch(0.6 0.2 25);
+  --accent-deep: oklch(0.42 0.16 25);
+  --accent-foreground: oklch(0.98 0.01 90);
 
   --destructive: oklch(0.61 0.205 22);
   --destructive-foreground: oklch(0.98 0.004 260);
@@ -96,7 +99,7 @@
   --warning: oklch(0.79 0.135 78);
   --warning-foreground: oklch(0.16 0.015 270);
 
-  --border: oklch(0.93 0.018 85 / 10%);
+  --border: oklch(0.95 0.03 120 / 14%);
   --input: oklch(1 0 0 / 13%);
   --ring: oklch(0.78 0.1 80 / 65%);
 
@@ -107,10 +110,11 @@
   --detective: oklch(0.68 0.13 250);
   --doctor: oklch(0.72 0.13 165);
 
-  --gradient-hero: radial-gradient(90% 60% at 50% 0%, oklch(0.3 0.06 40 / 40%) 0%, transparent 70%),
-    linear-gradient(180deg, oklch(0.17 0.007 60) 0%, oklch(0.145 0.006 60) 100%);
-  --gradient-panel: linear-gradient(180deg, oklch(1 0 0 / 2.5%) 0%, transparent 60%);
-  --gradient-accent: linear-gradient(180deg, oklch(0.8 0.1 82) 0%, oklch(0.72 0.1 75) 100%);
+  --gradient-hero: radial-gradient(80% 60% at 50% 30%, oklch(0.36 0.08 160) 0%, oklch(0.24 0.055 165) 55%, oklch(0.16 0.035 170) 100%);
+  --gradient-panel: linear-gradient(180deg, oklch(1 0 0 / 7%) 0%, oklch(1 0 0 / 1%) 100%);
+  --gradient-accent: linear-gradient(180deg, oklch(0.88 0.15 88) 0%, oklch(0.74 0.17 65) 100%);
+  --gradient-red: linear-gradient(180deg, oklch(0.68 0.2 28) 0%, oklch(0.54 0.2 25) 100%);
+  --gradient-felt: linear-gradient(180deg, oklch(0.4 0.07 162) 0%, oklch(0.32 0.06 165) 100%);
 }
 
 /* Single dark identity: .dark only locks the color scheme. */
@@ -139,8 +143,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: -0.015em;
   }
 
   ::selection {
@@ -162,14 +166,16 @@
 }
 
 @utility glass {
-  background-color: oklch(0.2 0.008 60 / 70%);
+  background-color: oklch(0.19 0.04 165 / 88%);
   backdrop-filter: blur(14px) saturate(1.2);
   border: 1px solid var(--color-border);
 }
 
 @utility text-gradient {
-  color: var(--color-foreground);
-  font-style: italic;
+  background-image: var(--gradient-accent);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 oklch(0.35 0.1 50));
 }
 
 @utility font-mono-label {
@@ -249,3 +255,19 @@
 @utility rise-in {
   animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Chunky game buttons: glossy face + solid "3D" base that presses in. */
+@utility btn-3d {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  border-radius: 0.85rem;
+  box-shadow: inset 0 2px 0 oklch(1 0 0 / 35%), inset 0 -2px 0 oklch(0 0 0 / 12%), 0 5px 0 var(--btn-base), 0 10px 18px -6px oklch(0 0 0 / 55%);
+  transform: translateY(0);
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+  &:hover { filter: brightness(1.07); }
+  &:active { transform: translateY(4px); box-shadow: inset 0 2px 0 oklch(1 0 0 / 30%), 0 1px 0 var(--btn-base), 0 4px 8px -4px oklch(0 0 0 / 55%); }
+}
+@utility btn-gold { --btn-base: var(--primary-deep); background-image: var(--gradient-accent); color: var(--primary-foreground); text-shadow: 0 1px 0 oklch(1 0 0 / 35%); }
+@utility btn-red { --btn-base: var(--accent-deep); background-image: var(--gradient-red); color: var(--accent-foreground); text-shadow: 0 1px 0 oklch(0 0 0 / 25%); }
+@utility btn-felt { --btn-base: var(--secondary-deep); background-image: var(--gradient-felt); color: var(--secondary-foreground); border: 1px solid oklch(1 0 0 / 10%); }

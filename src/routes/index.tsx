@@ -46,7 +46,7 @@ function Landing() {
         <BrandMark />
         <Link
           to={target}
-          className="font-mono-label border border-border px-4 py-2 text-xs transition-colors hover:border-primary hover:text-primary"
+          className="btn-3d btn-gold px-5 py-2 text-sm"
         >
           {session ? t("nav.play") : t("nav.signIn")}
         </Link>
@@ -58,7 +58,7 @@ function Landing() {
           alt="An empty lamp-lit table in a dark room"
           width={1920}
           height={1088}
-          className="absolute inset-0 size-full object-cover opacity-40 grayscale-[35%]"
+          className="absolute inset-0 size-full object-cover opacity-35"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/20" />
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-24 sm:px-6 sm:py-32 lg:grid-cols-[1.4fr_1fr]">
@@ -76,13 +76,13 @@ function Landing() {
             <div className="rise-in mt-10 flex flex-col gap-3 sm:flex-row">
               <Link
                 to={target}
-                className="bg-primary px-8 py-3.5 text-center text-base font-semibold text-primary-foreground transition-colors hover:bg-foreground"
+                className="btn-3d btn-gold px-10 py-4 text-center text-lg"
               >
                 {t("landing.play")}
               </Link>
               <Link
                 to="/how-to-play"
-                className="border border-border px-8 py-3.5 text-center text-base font-medium transition-colors hover:border-foreground"
+                className="btn-3d btn-felt px-10 py-4 text-center text-lg"
               >
                 {t("landing.how")}
               </Link>
@@ -116,11 +116,11 @@ function Landing() {
       <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <p className="font-mono-label text-xs text-muted-foreground">Four roles</p>
         <h2 className="mt-2 font-display text-5xl sm:text-6xl">The table</h2>
-        <ul className="mt-8 divide-y divide-border border-y border-border">
+        <ul className="mt-8 grid gap-4">
           {ROLES.map((r) => (
-            <li key={r.name} className="group grid items-baseline gap-2 py-6 sm:grid-cols-[3rem_14rem_1fr]">
+            <li key={r.name} className="panel panel-lift grid items-center gap-2 p-5 sm:grid-cols-[3rem_14rem_1fr]">
               <r.icon className={`size-5 ${r.tone}`} aria-hidden />
-              <h3 className={`font-display text-3xl transition-colors group-hover:${r.tone}`}>{r.name}</h3>
+              <h3 className={`font-display text-3xl ${r.tone}`}>{r.name}</h3>
               <p className="text-muted-foreground">{r.body}</p>
             </li>
           ))}
