@@ -22,4 +22,4 @@
 - [x] Skin prices scale by rarity up to 3,000,000 coins
 - [x] Room stake 1,000–50,000,000 coins (replaces 100 entry fee); winners split pot
 - [x] Profile: all-time winnings + current season winnings (season = calendar month)
-- [ ] Starting balance 250 < min stake 1,000 — awaiting user's choice
+- [x] New players start with 10,000 coins; existing balances unchanged
