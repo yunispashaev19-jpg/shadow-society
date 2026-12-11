@@ -152,86 +152,104 @@ function GamePage() {
   const phaseLabel =
     phase === "night" ? t("game.night") : phase === "day" ? t("game.day") : phase === "voting" ? t("game.voting") : t("game.results");
   const PhaseIcon = phase === "night" ? Moon : phase === "voting" ? Vote : Sun;
+  const isNight = phase === "night";
 
   return (
     <AppShell wide>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+        <div className="space-y-5">
+          {/* Dealer plaque: phase, round and the clock that runs the table. */}
           <section
             className={cn(
-              "panel relative overflow-hidden p-6",
-              phase === "night" && "ring-1 ring-night/40",
-              phase === "voting" && "ring-1 ring-accent/40",
+              "plaque relative overflow-hidden p-5 sm:p-6",
+              isNight && "outline-2 outline-night/45 outline-offset-2",
+              phase === "voting" && "outline-2 outline-accent/55 outline-offset-2",
             )}
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span
                   className={cn(
-                    "grid size-11 place-items-center rounded-xl border border-border",
-                    phase === "night" ? "bg-night/15 text-night" : "bg-day/10 text-day",
+                    "grid size-12 place-items-center rounded-full",
+                    isNight ? "chip-red text-accent-foreground" : "chip-gold text-primary-foreground",
                   )}
                 >
                   <PhaseIcon className="size-5" aria-hidden />
                 </span>
                 <div>
-                  <h1 className="font-display text-3xl leading-none">{phaseLabel}</h1>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <h1 className="font-display text-3xl leading-none text-gradient sm:text-4xl">{phaseLabel}</h1>
+                  <p className="mt-1.5 font-mono-label text-[11px] text-muted-foreground">
                     {t("game.round", { n: s.game.round })} · {s.aliveCount} {t("game.alive")}
                   </p>
                 </div>
               </div>
               <div className="text-right">
-                <div className="font-display text-4xl tabular-nums">{secondsLeft}s</div>
+                <div
+                  className={cn(
+                    "font-display text-5xl leading-none tabular-nums",
+                    secondsLeft <= 5 ? "text-destructive" : "text-foreground",
+                  )}
+                >
+                  {secondsLeft}
+                  <span className="ml-0.5 text-xl text-muted-foreground">s</span>
+                </div>
                 {phase === "voting" && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-1 font-mono-label text-[11px] text-muted-foreground">
                     {s.votedCount}/{s.aliveCount} voted
                   </p>
                 )}
               </div>
             </div>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-2">
+            <div className="mt-5 rounded-full bg-black/40 p-1 shadow-[inset_0_2px_4px_oklch(0_0_0/50%)]">
               <div
-                className="accent-surface h-full rounded-full transition-[width] duration-200 ease-linear"
+                className={cn(
+                  "h-2.5 rounded-full transition-[width] duration-200 ease-linear",
+                  isNight ? "bg-night" : "accent-surface",
+                )}
                 style={{ width: `${pct}%` }}
               />
             </div>
           </section>
 
-          <section className="panel flex items-start gap-4 p-5">
+          {/* Your card: the role you were dealt. */}
+          <section className="card-face flex items-start gap-4 p-5">
             <span
               className={cn(
-                "grid size-12 shrink-0 place-items-center rounded-xl border border-border bg-surface",
+                "grid size-14 shrink-0 place-items-center rounded-full chip-gold",
                 ROLE_META[myRole].tokenClass,
               )}
             >
-              <RoleIcon className="size-6" aria-hidden />
+              <RoleIcon className={cn("size-6", myRole === "mafia" ? "text-mafia" : "text-primary-foreground")} aria-hidden />
             </span>
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                {t("game.yourRole")}
-              </p>
-              <h2 className={cn("font-display text-2xl capitalize", ROLE_META[myRole].tokenClass)}>
+            <div className="min-w-0">
+              <p className="font-mono-label text-[11px] text-muted-foreground">{t("game.yourRole")}</p>
+              <h2 className={cn("font-display text-2xl capitalize leading-tight", ROLE_META[myRole].tokenClass)}>
                 {myRole}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">{ROLE_BRIEF[myRole]}</p>
-              {!s.me.alive && (
-                <p className="mt-2 text-sm text-destructive">{t("game.spectating")}</p>
-              )}
+              {!s.me.alive && <p className="mt-2 text-sm text-destructive">{t("game.spectating")}</p>}
             </div>
           </section>
 
-          <section>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-2xl">The table</h2>
+          {/* The table: every seat is a card, playable ones lift. */}
+          <section className="felt-table p-4 sm:p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <h2 className="font-display text-xl sm:text-2xl">{t("game.table")}</h2>
+                {selectable && !s.me.actedThisRound && (
+                  <span className="rounded-full border border-primary/45 bg-primary/12 px-3 py-1 font-mono-label text-primary">
+                    {phase === "night" ? t("game.act.night") : t("game.act.vote")}
+                  </span>
+                )}
+              </div>
               {canVote && (
-                <Button variant="ghost" size="sm" disabled={busy} onClick={() => pick(null)}>
+                <Button variant="secondary" size="sm" className="btn-3d btn-felt" disabled={busy} onClick={() => pick(null)}>
                   {t("game.skip")}
                 </Button>
               )}
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-              {s.players.map((p) => {
+              {s.players.map((p, i) => {
                 const isTarget = s.me.myTarget === p.userId;
                 const clickable =
                   selectable &&
@@ -245,13 +263,13 @@ function GamePage() {
                     disabled={!clickable || busy}
                     onClick={() => pick(p.userId)}
                     className={cn(
-                      "panel flex flex-col items-center gap-2 p-4 text-center transition-all",
-                      clickable && "hover:-translate-y-0.5 hover:ring-1 hover:ring-primary/60",
-                      !clickable && "cursor-default",
-                      isTarget && "ring-2 ring-accent",
-                      !p.alive && "opacity-55",
+                      "card-face seat-lift relative flex flex-col items-center gap-2 p-4 pt-6 text-center",
+                      clickable && "outline-2 outline-primary/50 outline-offset-2",
+                      isTarget && "outline-3 outline-primary outline-offset-2",
+                      !p.alive && "opacity-70 saturate-0",
                     )}
                   >
+                    <span className="card-pip">{i + 1}</span>
                     <PlayerAvatar
                       name={p.username}
                       avatarKey={p.avatarKey}
@@ -265,14 +283,18 @@ function GamePage() {
                         {p.role}
                       </span>
                     ) : (
-                      <span className="text-xs text-muted-foreground">
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                          p.alive ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive",
+                        )}
+                      >
                         {p.alive ? t("game.alive") : t("game.dead")}
                       </span>
                     )}
                     {phase === "voting" && !s.game.settings.anonymousVoting && p.votes > 0 && (
-                      <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent">
-                        {p.votes} {t("game.vote").toLowerCase()}
-                        {p.votes > 1 ? "s" : ""}
+                      <span className="chip-gold mt-1 grid size-7 place-items-center rounded-full text-xs font-extrabold text-primary-foreground">
+                        {p.votes}
                       </span>
                     )}
                   </button>
@@ -280,16 +302,19 @@ function GamePage() {
               })}
             </div>
             {selectable && s.me.actedThisRound && (
-              <p className="mt-3 text-sm text-muted-foreground">{t("game.waitOthers")}</p>
+              <p className="mt-4 text-center text-sm text-muted-foreground">{t("game.waitOthers")}</p>
             )}
           </section>
 
-          <section className="panel p-5">
-            <h2 className="text-lg font-semibold">{t("game.log")}</h2>
+          <section className="plaque p-5">
+            <h2 className="font-display text-lg">{t("game.log")}</h2>
+            <div className="gold-rule mt-3" />
             <ul className="mt-3 space-y-2 text-sm">
               {(events.data ?? []).map((e) => (
                 <li key={e.id} className="flex gap-3 text-muted-foreground">
-                  <span className="shrink-0 font-mono text-xs text-foreground/60">R{e.round}</span>
+                  <span className="shrink-0 rounded bg-black/25 px-1.5 py-0.5 font-mono-label text-[10px] text-primary/80">
+                    R{e.round}
+                  </span>
                   <span>{e.message}</span>
                 </li>
               ))}

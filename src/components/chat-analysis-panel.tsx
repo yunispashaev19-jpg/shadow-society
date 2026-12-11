@@ -44,7 +44,7 @@ export function ChatAnalysisPanel({ gameId }: { gameId: string }) {
   const result = existing.data?.analysis as Analysis | undefined;
 
   return (
-    <section className="panel mt-6 p-6" aria-labelledby="chat-analysis-title">
+    <section className="plaque mt-6 p-6" aria-labelledby="chat-analysis-title">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="chat-analysis-title" className="flex items-center gap-2 font-display text-2xl">
@@ -59,7 +59,7 @@ export function ChatAnalysisPanel({ gameId }: { gameId: string }) {
           <Button
             onClick={() => run.mutate()}
             disabled={run.isPending || existing.isLoading}
-            className="accent-surface text-primary-foreground"
+            className="btn-3d btn-gold"
           >
             {run.isPending ? (
               <>
@@ -87,7 +87,7 @@ export function ChatAnalysisPanel({ gameId }: { gameId: string }) {
             <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Key claims</h3>
             <ul className="mt-3 space-y-2">
               {result.claims.map((c, i) => (
-                <li key={i} className="flex items-start gap-3 rounded-lg border border-border bg-surface p-3">
+                <li key={i} className="card-face flex items-start gap-3 p-3">
                   <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-xs", VERDICT[c.verdict].cls)}>
                     {VERDICT[c.verdict].label}
                   </span>
@@ -104,7 +104,7 @@ export function ChatAnalysisPanel({ gameId }: { gameId: string }) {
             <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Contradictions</h3>
             <ul className="mt-3 space-y-2">
               {result.contradictions.map((c, i) => (
-                <li key={i} className="rounded-lg border border-warning/30 bg-surface p-3 text-sm">
+                <li key={i} className="card-face border-warning/35 p-3 text-sm">
                   <span className="font-semibold text-warning">{c.players.join(" vs ")}</span>
                   <p className="mt-1">{c.description}</p>
                 </li>

@@ -16,6 +16,7 @@ import { joinRoom, leaveRoom, setReady, startGame, updateRoomSettings } from "@/
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { MIN_PLAYERS, maxMafiaFor, normalizeSettings } from "@/lib/game/engine";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/room/$code")({
   head: () => ({
@@ -126,9 +127,9 @@ function RoomPage() {
   if (!data || joinError) {
     return (
       <AppShell>
-        <div className="panel p-8 text-center">
+        <div className="plaque p-8 text-center">
           <h1 className="font-display text-2xl">{joinError ?? "Room not found"}</h1>
-          <Button className="mt-4" onClick={() => navigate({ to: "/rooms" })}>
+          <Button className="btn-3d btn-gold mt-4" onClick={() => navigate({ to: "/rooms" })}>
             Browse rooms
           </Button>
         </div>
@@ -158,11 +159,12 @@ function RoomPage() {
   return (
     <AppShell wide>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
-          <div className="panel flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="space-y-5">
+          {/* Table marquee: name, seats and the code that gets people in. */}
+          <div className="plaque flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
-              <h1 className="font-display text-3xl">{data.name}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <h1 className="font-display text-3xl leading-none">{data.name}</h1>
+              <p className="mt-2 font-mono-label text-[11px] text-muted-foreground">
                 {players.length}/{data.max_players} {t("rooms.players")} ·{" "}
                 {data.is_private ? "Private" : "Public"}
               </p>
@@ -175,11 +177,15 @@ function RoomPage() {
                   toast.success(t("room.copied"));
                   setTimeout(() => setCopied(false), 1500);
                 }}
-                className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 font-mono text-lg tracking-[0.3em] transition-colors hover:bg-surface-2"
+                className="card-face flex items-center gap-3 px-4 py-2.5 font-mono text-lg tracking-[0.3em] text-primary transition-transform hover:-translate-y-0.5"
                 aria-label={t("room.copy")}
               >
                 {data.code}
-                {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4 text-muted-foreground" />}
+                {copied ? (
+                  <Check className="size-4 text-success" />
+                ) : (
+                  <Copy className="size-4 text-muted-foreground" />
+                )}
               </button>
               <Button
                 variant="ghost"
@@ -198,51 +204,58 @@ function RoomPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {players.map((p) => (
-              <div key={p.user_id} className="panel flex items-center gap-3 p-4">
-                <PlayerAvatar
-                  name={p.profiles?.username ?? "?"}
-                  avatarKey={p.profiles?.avatar_key}
-                  frameKey={p.profiles?.frame_key}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate font-semibold">{p.profiles?.username}</span>
-                    {p.user_id === data.host_id && (
-                      <Crown className="size-3.5 shrink-0 text-warning" aria-label={t("room.host")} />
-                    )}
+          {/* Seats: dealt cards plus the empty ones still waiting. */}
+          <div className="felt-table p-4 sm:p-5">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {players.map((p, i) => (
+                <div key={p.user_id} className="card-face relative flex items-center gap-3 p-4 pt-6">
+                  <span className="card-pip">{i + 1}</span>
+                  <PlayerAvatar
+                    name={p.profiles?.username ?? "?"}
+                    avatarKey={p.profiles?.avatar_key}
+                    frameKey={p.profiles?.frame_key}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate font-semibold">{p.profiles?.username}</span>
+                      {p.user_id === data.host_id && (
+                        <Crown className="size-3.5 shrink-0 text-warning" aria-label={t("room.host")} />
+                      )}
+                    </div>
+                    <span className="font-mono-label text-[10px] text-muted-foreground">
+                      {t("profile.level")} {p.profiles?.level ?? 1}
+                    </span>
                   </div>
-                  <span className="text-xs text-muted-foreground">
-                    {t("profile.level")} {p.profiles?.level ?? 1}
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold",
+                      p.is_ready || p.user_id === data.host_id
+                        ? "bg-success/20 text-success shadow-[inset_0_1px_0_oklch(1_0_0/20%)]"
+                        : "bg-black/30 text-muted-foreground",
+                    )}
+                  >
+                    {p.is_ready || p.user_id === data.host_id ? t("room.ready") : t("room.notReady")}
                   </span>
                 </div>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    p.is_ready || p.user_id === data.host_id
-                      ? "bg-success/15 text-success"
-                      : "bg-surface-2 text-muted-foreground"
-                  }`}
+              ))}
+              {Array.from({ length: Math.max(0, data.max_players - players.length) }).map((_, i) => (
+                <div
+                  key={`empty-${i}`}
+                  className="seat-empty flex min-h-[5.5rem] items-center justify-center text-sm font-semibold text-muted-foreground/70"
                 >
-                  {p.is_ready || p.user_id === data.host_id ? t("room.ready") : t("room.notReady")}
-                </span>
-              </div>
-            ))}
-            {Array.from({ length: Math.max(0, data.max_players - players.length) }).map((_, i) => (
-              <div
-                key={`empty-${i}`}
-                className="flex items-center justify-center rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground"
-              >
-                Empty seat
-              </div>
-            ))}
+                  {t("room.emptySeat")}
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="panel p-5">
-            <h2 className="text-lg font-semibold">{t("room.settings")}</h2>
+          {/* House rules. */}
+          <div className="plaque p-5">
+            <h2 className="font-display text-xl">{t("room.settings")}</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               {isHost ? "Only you can change these." : "Set by the host."}
             </p>
+            <div className="gold-rule mt-4" />
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <SettingSlider
@@ -280,26 +293,34 @@ function RoomPage() {
                 max={180}
                 step={5}
                 disabled={!isHost || busy}
-                onCommit={(v) => guard(() => doSettings({ data: { roomId: data.id, settings: { votingSeconds: v } } }))}
+                onCommit={(v) =>
+                  guard(() => doSettings({ data: { roomId: data.id, settings: { votingSeconds: v } } }))
+                }
               />
             </div>
 
-            <div className="mt-4 space-y-2">
+            <div className="mt-5 space-y-2">
               <Label htmlFor="stake" className="flex justify-between">
                 <span>Stake per player</span>
-                <span className="text-muted-foreground">Pot: {(settings.stakeCoins * Math.max(players.length, 1)).toLocaleString()}</span>
+                <span className="text-muted-foreground">
+                  Pot: {(settings.stakeCoins * Math.max(players.length, 1)).toLocaleString()}
+                </span>
               </Label>
               <select
                 id="stake"
-                className="h-10 w-full border border-input bg-surface px-3 text-sm"
+                className="card-face h-11 w-full bg-transparent px-3 text-sm disabled:opacity-50"
                 value={settings.stakeCoins}
                 disabled={!isHost || busy}
                 onChange={(e) =>
-                  guard(() => doSettings({ data: { roomId: data.id, settings: { stakeCoins: Number(e.target.value) } } }))
+                  guard(() =>
+                    doSettings({ data: { roomId: data.id, settings: { stakeCoins: Number(e.target.value) } } }),
+                  )
                 }
               >
                 {STAKE_OPTIONS.map((v) => (
-                  <option key={v} value={v}>{v.toLocaleString()} coins</option>
+                  <option key={v} value={v}>
+                    {v.toLocaleString()} coins
+                  </option>
                 ))}
               </select>
               <p className="text-xs text-muted-foreground">Winners split the pot evenly.</p>
@@ -346,7 +367,8 @@ function RoomPage() {
             </div>
           </div>
 
-          <div className="panel flex flex-wrap items-center justify-between gap-3 p-5">
+          {/* The deal button. */}
+          <div className="plaque flex flex-wrap items-center justify-between gap-3 p-5">
             {isHost ? (
               <>
                 <p className="text-sm text-muted-foreground">
@@ -358,8 +380,9 @@ function RoomPage() {
                 </p>
                 <Button
                   size="lg"
+                  variant="secondary"
+                  className="btn-3d btn-gold px-8 text-base disabled:opacity-50"
                   disabled={busy || !enoughPlayers || !allReady}
-                  className="accent-surface text-primary-foreground disabled:opacity-50"
                   onClick={() =>
                     guard(async () => {
                       const res = (await doStart({ data: { roomId: data.id } })) as { gameId: string | null };
@@ -375,9 +398,9 @@ function RoomPage() {
                 <p className="text-sm text-muted-foreground">{t("room.waiting")}</p>
                 <Button
                   size="lg"
-                  variant={me?.is_ready ? "secondary" : "default"}
+                  variant="secondary"
+                  className={cn("btn-3d px-8 text-base", me?.is_ready ? "btn-felt" : "btn-gold")}
                   disabled={busy}
-                  className={me?.is_ready ? "" : "accent-surface text-primary-foreground"}
                   onClick={() => guard(() => doReady({ data: { roomId: data.id, ready: !me?.is_ready } }))}
                 >
                   {me?.is_ready ? t("room.notReady") : t("room.ready")}
@@ -423,10 +446,10 @@ function SettingSlider({
   useEffect(() => setLocal(value), [value]);
   const id = `setting-${label.replace(/\s+/g, "-").toLowerCase()}`;
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id} className="flex justify-between">
+    <div className="card-face space-y-2 p-3.5">
+      <Label htmlFor={id} className="flex justify-between text-sm">
         <span>{label}</span>
-        <span className="text-muted-foreground">{local}</span>
+        <span className="font-mono-label text-xs text-primary">{local}</span>
       </Label>
       <input
         id={id}
@@ -439,7 +462,7 @@ function SettingSlider({
         onChange={(e) => setLocal(Number(e.target.value))}
         onPointerUp={() => local !== value && onCommit(local)}
         onKeyUp={() => local !== value && onCommit(local)}
-        className="w-full accent-[var(--accent)] disabled:opacity-50"
+        className="w-full accent-[var(--primary)] disabled:opacity-50"
       />
     </div>
   );
@@ -459,7 +482,7 @@ function Toggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2.5">
+    <div className="card-face flex items-center justify-between px-3.5 py-3">
       <Label htmlFor={id}>{label}</Label>
       <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} />
     </div>

@@ -145,9 +145,9 @@ export function VoiceChat(props: {
   useEffect(() => () => leave(), []);
 
   return (
-    <section className="panel flex flex-wrap items-center justify-between gap-3 p-4" aria-label="Voice chat">
+    <section className="plaque flex flex-wrap items-center justify-between gap-3 p-4" aria-label="Voice chat">
       <div className="min-w-0">
-        <p className="text-sm font-semibold">Voice</p>
+        <p className="font-display text-sm font-bold tracking-wide">Voice</p>
         <p className="text-xs text-muted-foreground">
           {error ??
             (joined
@@ -157,17 +157,17 @@ export function VoiceChat(props: {
       </div>
       <div className="flex gap-2">
         {joined && (
-          <Button size="sm" variant="secondary" onClick={() => setMuted((m) => !m)} disabled={!props.canSpeak} aria-pressed={muted}>
+          <Button size="sm" variant="secondary" className="btn-3d btn-felt" onClick={() => setMuted((m) => !m)} disabled={!props.canSpeak} aria-pressed={muted}>
             {muted || !props.canSpeak ? <MicOff className="size-4" /> : <Mic className="size-4" />}
             {muted ? "Unmute" : "Mute"}
           </Button>
         )}
         {joined ? (
-          <Button size="sm" variant="outline" onClick={leave}>
+          <Button size="sm" variant="secondary" className="btn-3d btn-red" onClick={leave}>
             <PhoneOff className="size-4" /> Leave voice
           </Button>
         ) : (
-          <Button size="sm" onClick={join}>
+          <Button size="sm" variant="secondary" className="btn-3d btn-gold" onClick={join}>
             <Phone className="size-4" /> Join voice
           </Button>
         )}

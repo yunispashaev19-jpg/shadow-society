@@ -88,15 +88,26 @@ export function ChatPanel({
   }
 
   return (
-    <div className={cn("panel flex min-h-0 flex-col", className)}>
-      <div className="border-b border-border px-4 py-3 text-sm font-semibold">{t("game.chat")}</div>
+    <div className={cn("plaque flex min-h-0 flex-col overflow-hidden", className)}>
+      <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+        <span className="font-display text-sm font-bold tracking-wide">{t("game.chat")}</span>
+        <span className="gold-rule hidden flex-1 sm:block" />
+      </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3">
         {(messages.data ?? []).map((m) => {
           const author = m.profiles as { username: string } | null;
           const mine = m.user_id === userId;
           return (
-            <div key={m.id} className="text-sm leading-snug">
+            <div
+              key={m.id}
+              className={cn(
+                "card-face max-w-[92%] px-3 py-2 text-sm leading-snug",
+                mine && "ml-auto border-primary/30",
+                m.channel === "mafia" && "border-mafia/35 bg-[linear-gradient(180deg,oklch(0.3_0.05_25)_0%,oklch(0.22_0.04_25)_100%)]",
+                m.channel === "dead" && "opacity-70",
+              )}
+            >
               <span
                 className={cn(
                   "font-semibold",
@@ -108,7 +119,7 @@ export function ChatPanel({
                 {author?.username ?? "Player"}
               </span>
               {m.channel !== "lobby" && m.channel !== "day" && (
-                <span className="ml-1.5 rounded bg-surface-2 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+                <span className="ml-1.5 rounded bg-black/30 px-1.5 py-0.5 font-mono-label text-[9px] text-muted-foreground">
                   {CHANNEL_LABEL[m.channel]}
                 </span>
               )}
@@ -130,8 +141,16 @@ export function ChatPanel({
           maxLength={300}
           disabled={disabled || busy}
           aria-label={t("game.chat")}
+          className="card-face bg-transparent"
         />
-        <Button type="submit" size="icon" variant="secondary" disabled={disabled || busy} aria-label="Send">
+        <Button
+          type="submit"
+          size="icon"
+          variant="secondary"
+          className="btn-3d btn-gold shrink-0"
+          disabled={disabled || busy}
+          aria-label="Send"
+        >
           <SendHorizonal className="size-4" />
         </Button>
       </form>

@@ -429,21 +429,15 @@ export async function advanceIfDue(gameId: string, force = false): Promise<void>
   }
   if (!ready) return;
 
-  // Optimistic lock — only one caller wins the transition.
-  const { data: locked } = await sb()
-    .from("games")
-    .update({ version: game.version + 1 })
-    .eq("id", gameId)
-    .eq("version", game.version)
-    .select("id");
-  if (!locked || locked.length === 0) return;
-
   if (alive.length === 0) {
-    await endGame(gameId, "mafia", game.round);
+    if (!(await claimPhase(game, "ended", game.round, settings))) return;
+    await endGame(gameId, "mafia", game.round, true);
     return;
   }
 
   if (game.phase === "night") {
+    if (!(await claimPhase(game, "day", game.round, settings))) return;
+
     const { data: acts } = await sb()
       .from("game_actions")
       .select("*")
@@ -499,18 +493,18 @@ export async function advanceIfDue(gameId: string, force = false): Promise<void>
     const after = await loadRoster(gameId);
     const winner = checkWin(after.map((p) => ({ alive: p.alive, role: p.role, leftGame: p.left_game })));
     if (winner) return endGame(gameId, winner, game.round);
-
-    await setPhase(gameId, "day", game.round, settings);
     return;
   }
 
   if (game.phase === "day") {
-    await setPhase(gameId, "voting", game.round, settings);
+    if (!(await claimPhase(game, "voting", game.round, settings))) return;
     await logEvent(gameId, game.round, "voting", "phase", "The town casts its votes.");
     return;
   }
 
   if (game.phase === "voting") {
+    if (!(await claimPhase(game, "results", game.round, settings))) return;
+
     const { data: acts } = await sb()
       .from("game_actions")
       .select("*")
@@ -552,28 +546,40 @@ export async function advanceIfDue(gameId: string, force = false): Promise<void>
     const after = await loadRoster(gameId);
     const winner = checkWin(after.map((p) => ({ alive: p.alive, role: p.role, leftGame: p.left_game })));
     if (winner) return endGame(gameId, winner, game.round);
-
-    await setPhase(gameId, "results", game.round, settings);
     return;
   }
 
   if (game.phase === "results") {
     const round = game.round + 1;
-    await setPhase(gameId, "night", round, settings);
+    if (!(await claimPhase(game, "night", round, settings))) return;
     await logEvent(gameId, round, "night", "phase", "Night falls again.");
+    return;
   }
 }
 
-async function setPhase(gameId: string, phase: Phase, round: number, settings: GameSettings) {
-  await sb()
+/**
+ * Claim a transition. The phase change and the version bump land in one
+ * conditional update, so only a caller whose read still matches the row can
+ * move the match on, and the side effects run afterwards. Bumping the version
+ * on its own would let a second poller that reads the row after the bump but
+ * before the new phase is written run the same transition a second time.
+ */
+async function claimPhase(game: GameRow, phase: Phase, round: number, settings: GameSettings) {
+  const { data } = await sb()
     .from("games")
     .update({
+      version: game.version + 1,
       phase: phase as Db["games"]["Row"]["phase"],
       round,
       phase_ends_at: inSeconds(phaseDurationSeconds(phase, settings)),
     })
-    .eq("id", gameId);
+    .eq("id", game.id)
+    .eq("version", game.version)
+    .eq("phase", game.phase)
+    .select("id");
+  return !!data && data.length > 0;
 }
+
 
 function labelRole(role: Role): string {
   return { mafia: "Mafia", civilian: "a Civilian", detective: "the Detective", doctor: "the Doctor" }[
@@ -588,9 +594,10 @@ async function displayName(userId: string): Promise<string> {
 
 // ---------------------------------------------------------------- finishing
 
-async function endGame(gameId: string, winner: "mafia" | "town", round: number) {
+async function endGame(gameId: string, winner: "mafia" | "town", round: number, claimed = false) {
   const { data: game } = await sb().from("games").select("*").eq("id", gameId).maybeSingle();
-  if (!game || game.phase === "ended") return;
+  if (!game) return;
+  if (!claimed && game.phase === "ended") return;
 
   await sb()
     .from("games")

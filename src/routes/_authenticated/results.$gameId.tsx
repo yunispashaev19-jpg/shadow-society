@@ -60,36 +60,44 @@ function Results() {
     return <AppShell><p role="alert">{t("common.error")}</p></AppShell>;
   }
 
+  const mafiaWon = winner === "mafia";
+
   return (
     <AppShell>
+      {/* The verdict: a plaque the colour of the side that took the table. */}
       <section
         className={cn(
-          "panel p-8 text-center",
-          winner === "mafia" ? "ring-1 ring-mafia/40" : "ring-1 ring-success/30",
+          "plaque p-8 text-center",
+          mafiaWon ? "ring-1 ring-mafia/45" : "ring-1 ring-success/35",
         )}
       >
-        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">{t("results.summary")}</p>
-        <h1 className={cn("mt-3 font-display text-5xl", winner === "mafia" ? "text-mafia" : "text-success")}>
-          {winner === "mafia" ? t("results.mafiaWin") : t("results.townWin")}
+        <p className="font-mono-label text-[11px] text-muted-foreground">{t("results.summary")}</p>
+        <h1
+          className={cn(
+            "mt-3 font-display text-5xl leading-none sm:text-6xl",
+            mafiaWon ? "text-mafia" : "text-success",
+          )}
+        >
+          {mafiaWon ? t("results.mafiaWin") : t("results.townWin")}
         </h1>
         {mine && (
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-4 text-sm text-muted-foreground">
             You played as <span className="capitalize text-foreground">{mine.role}</span> and{" "}
             {mine.won ? "won" : "lost"}.
           </p>
         )}
 
         {mine && (
-          <div className="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-3">
-            <div className="rounded-xl border border-border bg-surface p-4">
-              <Sparkles className="mx-auto size-4 text-accent" aria-hidden />
-              <div className="mt-2 font-display text-2xl">+{mine.xp_earned}</div>
-              <div className="text-xs text-muted-foreground">{t("results.xp")}</div>
+          <div className="mx-auto mt-7 grid max-w-sm grid-cols-2 gap-3">
+            <div className="card-face p-4">
+              <Sparkles className="mx-auto size-4 text-primary" aria-hidden />
+              <div className="mt-2 font-display text-2xl tabular-nums">+{mine.xp_earned}</div>
+              <div className="font-mono-label text-[10px] text-muted-foreground">{t("results.xp")}</div>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="card-face p-4">
               <Coins className="mx-auto size-4 text-warning" aria-hidden />
-              <div className="mt-2 font-display text-2xl">+{mine.coins_earned}</div>
-              <div className="text-xs text-muted-foreground">{t("results.coins")}</div>
+              <div className="mt-2 font-display text-2xl tabular-nums">+{mine.coins_earned}</div>
+              <div className="font-mono-label text-[10px] text-muted-foreground">{t("results.coins")}</div>
             </div>
           </div>
         )}
@@ -97,7 +105,9 @@ function Results() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {game?.rooms && (
             <Button
-              className="accent-surface text-primary-foreground"
+              size="lg"
+              variant="secondary"
+              className="btn-3d btn-gold px-7"
               onClick={() =>
                 navigate({ to: "/room/$code", params: { code: (game.rooms as { code: string }).code } })
               }
@@ -105,7 +115,7 @@ function Results() {
               {t("results.again")}
             </Button>
           )}
-          <Button variant="secondary" onClick={() => navigate({ to: "/dashboard" })}>
+          <Button size="lg" variant="secondary" className="btn-3d btn-felt px-7" onClick={() => navigate({ to: "/dashboard" })}>
             {t("nav.play")}
           </Button>
         </div>
@@ -115,7 +125,7 @@ function Results() {
         {results.map((r) => {
           const profile = r.profiles as { username: string; avatar_key: string; frame_key: string } | null;
           return (
-            <div key={r.user_id} className="panel flex items-center gap-3 p-4">
+            <div key={r.user_id} className="card-face flex items-center gap-3 p-4">
               <PlayerAvatar
                 name={profile?.username ?? "?"}
                 avatarKey={profile?.avatar_key}
@@ -128,7 +138,17 @@ function Results() {
                   {r.survived ? " · survived" : ""}
                 </div>
               </div>
-              <span className="text-sm text-muted-foreground">+{r.xp_earned} XP</span>
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold",
+                  r.won ? "bg-success/20 text-success" : "bg-destructive/15 text-destructive",
+                )}
+              >
+                {r.won ? "Win" : "Loss"}
+              </span>
+              <span className="shrink-0 font-mono-label text-[10px] text-muted-foreground">
+                +{r.xp_earned} XP
+              </span>
             </div>
           );
         })}
