@@ -98,19 +98,17 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
         {children}
       </main>
 
-      <nav className="glass fixed inset-x-0 bottom-0 z-40 border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] xl:hidden">
-        <div className="grid grid-cols-6">
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6 xl:hidden">
+        <div className="bottom-dock mx-auto grid max-w-2xl grid-cols-6 gap-1 p-1.5 sm:gap-2 sm:p-2">
           {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="group flex flex-col items-center gap-1 py-2 text-[10px] font-semibold text-muted-foreground transition-colors"
-              activeProps={{ className: "text-primary active" }}
+              className="dock-item flex min-h-14 min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-0.5 py-2 text-[10px] font-bold leading-tight sm:min-h-16 sm:text-xs"
+              activeProps={{ "aria-current": "page" }}
             >
-              <span className="grid size-9 place-items-center rounded-xl group-[.active]:btn-3d group-[.active]:btn-gold">
-                <item.icon className="size-5" aria-hidden />
-              </span>
-              {t(item.key)}
+              <item.icon className="size-[22px] shrink-0" strokeWidth={2} aria-hidden />
+              <span className="max-w-full">{t(item.key)}</span>
             </Link>
           ))}
         </div>
