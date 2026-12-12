@@ -18,6 +18,8 @@
 - [x] Player voice chat (direct between players, phase-muted)
 
 ## Dec 2026 requests
+- [x] Card-table design for room, match, results, chat and voice controls
+- [x] Verify four-player phase cycle and results; prevent duplicate phase events from concurrent polls
 - [x] Redesign: less "AI" look (noir ink/brass/oxblood), audit app, suggest world-class additions
 - [x] Skin prices scale by rarity up to 3,000,000 coins
 - [x] Room stake 1,000–50,000,000 coins (replaces 100 entry fee); winners split pot

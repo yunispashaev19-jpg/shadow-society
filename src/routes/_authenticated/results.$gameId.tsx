@@ -68,7 +68,7 @@ function Results() {
       <section
         className={cn(
           "plaque p-8 text-center",
-          mafiaWon ? "ring-1 ring-mafia/45" : "ring-1 ring-success/35",
+          mafiaWon ? "outline-2 outline-mafia/45 outline-offset-2" : "outline-2 outline-success/35 outline-offset-2",
         )}
       >
         <p className="font-mono-label text-[11px] text-muted-foreground">{t("results.summary")}</p>
