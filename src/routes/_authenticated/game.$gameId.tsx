@@ -23,9 +23,15 @@ export const Route = createFileRoute("/_authenticated/game/$gameId")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Live match — Mafia" },
-      { name: "description", content: "An active Mafia match: night actions, discussion and voting." },
+      {
+        name: "description",
+        content: "An active Mafia match: night actions, discussion and voting.",
+      },
       { property: "og:title", content: "Live match — Mafia" },
-      { property: "og:description", content: "An active Mafia match: night actions, discussion and voting." },
+      {
+        property: "og:description",
+        content: "An active Mafia match: night actions, discussion and voting.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -67,15 +73,17 @@ function GamePage() {
   });
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 250);
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
     const channel = supabase
       .channel(`game-${gameId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "games", filter: `id=eq.${gameId}` }, () =>
-        queryClient.invalidateQueries({ queryKey: ["game", gameId] }),
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "games", filter: `id=eq.${gameId}` },
+        () => queryClient.invalidateQueries({ queryKey: ["game", gameId] }),
       )
       .on(
         "postgres_changes",
@@ -150,7 +158,13 @@ function GamePage() {
   }
 
   const phaseLabel =
-    phase === "night" ? t("game.night") : phase === "day" ? t("game.day") : phase === "voting" ? t("game.voting") : t("game.results");
+    phase === "night"
+      ? t("game.night")
+      : phase === "day"
+        ? t("game.day")
+        : phase === "voting"
+          ? t("game.voting")
+          : t("game.results");
   const PhaseIcon = phase === "night" ? Moon : phase === "voting" ? Vote : Sun;
   const isNight = phase === "night";
 
@@ -171,13 +185,17 @@ function GamePage() {
                 <span
                   className={cn(
                     "grid size-12 place-items-center rounded-full",
-                    isNight ? "chip-red text-accent-foreground" : "chip-gold text-primary-foreground",
+                    isNight
+                      ? "chip-red text-accent-foreground"
+                      : "chip-gold text-primary-foreground",
                   )}
                 >
                   <PhaseIcon className="size-5" aria-hidden />
                 </span>
                 <div>
-                  <h1 className="font-display text-3xl leading-none text-gradient sm:text-4xl">{phaseLabel}</h1>
+                  <h1 className="font-display text-3xl leading-none text-gradient sm:text-4xl">
+                    {phaseLabel}
+                  </h1>
                   <p className="mt-1.5 font-mono-label text-[11px] text-muted-foreground">
                     {t("game.round", { n: s.game.round })} · {s.aliveCount} {t("game.alive")}
                   </p>
@@ -200,7 +218,15 @@ function GamePage() {
                 )}
               </div>
             </div>
-            <div className="mt-5 rounded-full bg-black/40 p-1 shadow-[inset_0_2px_4px_oklch(0_0_0/50%)]">
+            <div
+              className="mt-5 rounded-full bg-black/40 p-1 shadow-[inset_0_2px_4px_oklch(0_0_0/50%)]"
+              role="progressbar"
+              aria-label={t("game.phaseProgress")}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(pct)}
+              aria-valuetext={t("game.timeLeft", { seconds: secondsLeft })}
+            >
               <div
                 className={cn(
                   "h-2.5 rounded-full transition-[width] duration-200 ease-linear",
@@ -219,15 +245,30 @@ function GamePage() {
                 ROLE_META[myRole].tokenClass,
               )}
             >
-              <RoleIcon className={cn("size-6", myRole === "mafia" ? "text-mafia" : "text-primary-foreground")} aria-hidden />
+              <RoleIcon
+                className={cn(
+                  "size-6",
+                  myRole === "mafia" ? "text-mafia" : "text-primary-foreground",
+                )}
+                aria-hidden
+              />
             </span>
             <div className="min-w-0">
-              <p className="font-mono-label text-[11px] text-muted-foreground">{t("game.yourRole")}</p>
-              <h2 className={cn("font-display text-2xl capitalize leading-tight", ROLE_META[myRole].tokenClass)}>
+              <p className="font-mono-label text-[11px] text-muted-foreground">
+                {t("game.yourRole")}
+              </p>
+              <h2
+                className={cn(
+                  "font-display text-2xl capitalize leading-tight",
+                  ROLE_META[myRole].tokenClass,
+                )}
+              >
                 {myRole}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">{ROLE_BRIEF[myRole]}</p>
-              {!s.me.alive && <p className="mt-2 text-sm text-destructive">{t("game.spectating")}</p>}
+              {!s.me.alive && (
+                <p className="mt-2 text-sm text-destructive">{t("game.spectating")}</p>
+              )}
             </div>
           </section>
 
@@ -243,7 +284,13 @@ function GamePage() {
                 )}
               </div>
               {canVote && (
-                <Button variant="secondary" size="sm" className="btn-3d btn-felt" disabled={busy} onClick={() => pick(null)}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="btn-3d btn-felt"
+                  disabled={busy}
+                  onClick={() => pick(null)}
+                >
                   {t("game.skip")}
                 </Button>
               )}
@@ -279,14 +326,18 @@ function GamePage() {
                     />
                     <span className="w-full truncate text-sm font-semibold">{p.username}</span>
                     {p.role ? (
-                      <span className={cn("text-xs capitalize", ROLE_META[p.role as Role].tokenClass)}>
+                      <span
+                        className={cn("text-xs capitalize", ROLE_META[p.role as Role].tokenClass)}
+                      >
                         {p.role}
                       </span>
                     ) : (
                       <span
                         className={cn(
                           "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                          p.alive ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive",
+                          p.alive
+                            ? "bg-success/15 text-success"
+                            : "bg-destructive/15 text-destructive",
                         )}
                       >
                         {p.alive ? t("game.alive") : t("game.dead")}
@@ -302,7 +353,9 @@ function GamePage() {
               })}
             </div>
             {selectable && s.me.actedThisRound && (
-              <p className="mt-4 text-center text-sm text-muted-foreground">{t("game.waitOthers")}</p>
+              <p className="mt-4 text-center text-sm text-muted-foreground">
+                {t("game.waitOthers")}
+              </p>
             )}
           </section>
 
@@ -331,7 +384,9 @@ function GamePage() {
               canSpeak={s.me.alive && (phase !== "night" || myRole === "mafia")}
               listeners={
                 phase === "night"
-                  ? s.players.filter((p) => p.role === "mafia" && p.userId !== userId).map((p) => p.userId)
+                  ? s.players
+                      .filter((p) => p.role === "mafia" && p.userId !== userId)
+                      .map((p) => p.userId)
                   : null
               }
               statusHint={s.me.alive ? "The town is asleep" : "Eliminated players can listen only"}

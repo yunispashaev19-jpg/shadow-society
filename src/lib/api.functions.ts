@@ -5,6 +5,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import type { MatchReplay, ReplayEntry, ReplayPlayer } from "./game/replay";
+import type { Phase, Role } from "./game/engine";
 
 const core = () => import("./game/core.server");
 
@@ -218,6 +220,143 @@ export const getGameState = createServerFn({ method: "POST" })
     const mod = await core();
     await mod.advanceIfDue(data.gameId);
     return mod.readGameState(data.gameId, context.userId);
+  });
+
+/**
+ * Completed-match replay. Private night actions become visible only after the
+ * game has ended, and only to someone who actually played in it.
+ */
+export const getMatchReplay = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { gameId: string }) => z.object({ gameId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<MatchReplay> => {
+    const { data: membership, error: membershipError } = await context.supabase
+      .from("game_players")
+      .select("user_id")
+      .eq("game_id", data.gameId)
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (membershipError || !membership) {
+      throw new Error("Only players from this match can watch its replay.");
+    }
+
+    const { data: accessibleGame, error: accessError } = await context.supabase
+      .from("games")
+      .select("id, phase")
+      .eq("id", data.gameId)
+      .maybeSingle();
+    if (accessError || !accessibleGame || accessibleGame.phase !== "ended") {
+      throw new Error("The replay becomes available when the match ends.");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [gameResult, rosterResult, resultsResult, actionsResult, eventsResult] = await Promise.all([
+      supabaseAdmin
+        .from("games")
+        .select("id, round, winner, created_at, ended_at, phase")
+        .eq("id", data.gameId)
+        .single(),
+      supabaseAdmin.from("game_players").select("user_id, seat").eq("game_id", data.gameId).order("seat"),
+      supabaseAdmin.from("match_results").select("user_id, role, survived").eq("game_id", data.gameId),
+      supabaseAdmin
+        .from("game_actions")
+        .select("id, actor_id, target_id, kind, phase, round, created_at")
+        .eq("game_id", data.gameId)
+        .order("created_at", { ascending: true })
+        .limit(2000),
+      supabaseAdmin
+        .from("game_events")
+        .select("id, audience, kind, message, payload, phase, round, created_at")
+        .eq("game_id", data.gameId)
+        .order("created_at", { ascending: true })
+        .limit(2000),
+    ]);
+
+    if (
+      gameResult.error ||
+      rosterResult.error ||
+      resultsResult.error ||
+      actionsResult.error ||
+      eventsResult.error ||
+      !gameResult.data ||
+      gameResult.data.phase !== "ended" ||
+      !gameResult.data.winner
+    ) {
+      throw new Error("Could not load this replay.");
+    }
+
+    const ids = (rosterResult.data ?? []).map((player) => player.user_id);
+    const { data: profiles, error: profilesError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, username, avatar_key, frame_key")
+      .in("id", ids);
+    if (profilesError) throw new Error("Could not load this replay.");
+
+    const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+    const resultById = new Map((resultsResult.data ?? []).map((result) => [result.user_id, result]));
+    const players: ReplayPlayer[] = (rosterResult.data ?? []).flatMap((player) => {
+      const result = resultById.get(player.user_id);
+      if (!result) return [];
+      const profile = profileById.get(player.user_id);
+      return [{
+        userId: player.user_id,
+        username: profile?.username ?? "Player",
+        avatarKey: profile?.avatar_key ?? "ash",
+        frameKey: profile?.frame_key ?? "none",
+        role: result.role as Role,
+        survived: result.survived,
+        seat: player.seat,
+      }];
+    });
+
+    const actionEntries: ReplayEntry[] = (actionsResult.data ?? []).map((action) => ({
+      id: `action-${action.id}`,
+      at: action.created_at,
+      round: action.round,
+      phase: action.phase as Phase,
+      source: "action",
+      kind: action.kind,
+      actorId: action.actor_id,
+      targetId: action.target_id,
+      message: null,
+    }));
+    const eventEntries: ReplayEntry[] = (eventsResult.data ?? []).map((event) => {
+      const payload =
+        typeof event.payload === "object" && event.payload !== null && !Array.isArray(event.payload)
+          ? (event.payload as Record<string, unknown>)
+          : {};
+      const payloadTarget = typeof payload["userId"] === "string"
+        ? payload["userId"]
+        : typeof payload["targetId"] === "string"
+          ? payload["targetId"]
+          : null;
+      return {
+        id: `event-${event.id}`,
+        at: event.created_at,
+        round: event.round,
+        phase: event.phase as Phase,
+        source: "event",
+        kind: event.kind,
+        actorId: event.audience,
+        targetId: payloadTarget,
+        message: event.message,
+      };
+    });
+    const entries = [...actionEntries, ...eventEntries].sort(
+      (a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id),
+    );
+
+    return {
+      game: {
+        id: gameResult.data.id,
+        round: gameResult.data.round,
+        winner: gameResult.data.winner as "mafia" | "town",
+        startedAt: gameResult.data.created_at,
+        endedAt: gameResult.data.ended_at,
+      },
+      players,
+      entries,
+    };
   });
 
 export const submitNightAction = createServerFn({ method: "POST" })

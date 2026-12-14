@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, Crown, LogOut } from "lucide-react";
+import { Check, Copy, Crown, LogOut, Share2 } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { ChatPanel } from "@/components/chat-panel";
@@ -26,7 +26,10 @@ export const Route = createFileRoute("/_authenticated/room/$code")({
       { title: "Room — Mafia" },
       { name: "description", content: "Your Mafia table: players, settings and the start button." },
       { property: "og:title", content: "Room — Mafia" },
-      { property: "og:description", content: "Your Mafia table: players, settings and the start button." },
+      {
+        property: "og:description",
+        content: "Your Mafia table: players, settings and the start button.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -69,15 +72,19 @@ function RoomPage() {
     if (!roomId) return;
     const channel = supabase
       .channel(`room-${roomId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "rooms", filter: `id=eq.${roomId}` }, (payload) => {
-        // Turning a room private issues a new code — follow it so nobody gets stranded.
-        const next = (payload.new as { code?: string } | null)?.code;
-        if (next && next !== code.toUpperCase()) {
-          navigate({ to: "/room/$code", params: { code: next }, replace: true });
-          return;
-        }
-        queryClient.invalidateQueries({ queryKey: ["room", code] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "rooms", filter: `id=eq.${roomId}` },
+        (payload) => {
+          // Turning a room private issues a new code — follow it so nobody gets stranded.
+          const next = (payload.new as { code?: string } | null)?.code;
+          if (next && next !== code.toUpperCase()) {
+            navigate({ to: "/room/$code", params: { code: next }, replace: true });
+            return;
+          }
+          queryClient.invalidateQueries({ queryKey: ["room", code] });
+        },
+      )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "room_players", filter: `room_id=eq.${roomId}` },
@@ -103,7 +110,9 @@ function RoomPage() {
     joining.current = true;
     doJoin({ data: { code: code.toUpperCase() } })
       .then(() => queryClient.invalidateQueries({ queryKey: ["room", code] }))
-      .catch((err: unknown) => setJoinError(err instanceof Error ? err.message : "Could not join this room."))
+      .catch((err: unknown) =>
+        setJoinError(err instanceof Error ? err.message : "Could not join this room."),
+      )
       .finally(() => {
         joining.current = false;
       });
@@ -156,6 +165,26 @@ function RoomPage() {
     }
   }
 
+  async function shareInvite() {
+    if (!data) return;
+    const url = `${window.location.origin}/room/${data.code}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: data.name,
+          text: t("room.inviteText", { code: data.code }),
+          url,
+        });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success(t("room.inviteCopied"));
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      toast.error(t("room.shareError"));
+    }
+  }
+
   return (
     <AppShell wide>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -169,7 +198,11 @@ function RoomPage() {
                 {data.is_private ? "Private" : "Public"}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" size="sm" onClick={shareInvite}>
+                <Share2 aria-hidden />
+                {t("room.share")}
+              </Button>
               <button
                 onClick={() => {
                   navigator.clipboard.writeText(data.code);
@@ -208,18 +241,24 @@ function RoomPage() {
           <div className="felt-table p-4 sm:p-5">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {players.map((p, i) => (
-                <div key={p.user_id} className="card-face relative flex items-center gap-3 p-4 pt-6">
+                <div
+                  key={p.user_id}
+                  className="card-face relative flex min-h-36 flex-col items-center justify-center gap-2 p-4 pt-6 text-center"
+                >
                   <span className="card-pip">{i + 1}</span>
                   <PlayerAvatar
                     name={p.profiles?.username ?? "?"}
                     avatarKey={p.profiles?.avatar_key}
                     frameKey={p.profiles?.frame_key}
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
+                  <div className="w-full min-w-0">
+                    <div className="flex items-center justify-center gap-1.5">
                       <span className="truncate font-semibold">{p.profiles?.username}</span>
                       {p.user_id === data.host_id && (
-                        <Crown className="size-3.5 shrink-0 text-warning" aria-label={t("room.host")} />
+                        <Crown
+                          className="size-3.5 shrink-0 text-warning"
+                          aria-label={t("room.host")}
+                        />
                       )}
                     </div>
                     <span className="font-mono-label text-[10px] text-muted-foreground">
@@ -234,18 +273,22 @@ function RoomPage() {
                         : "bg-black/30 text-muted-foreground",
                     )}
                   >
-                    {p.is_ready || p.user_id === data.host_id ? t("room.ready") : t("room.notReady")}
+                    {p.is_ready || p.user_id === data.host_id
+                      ? t("room.ready")
+                      : t("room.notReady")}
                   </span>
                 </div>
               ))}
-              {Array.from({ length: Math.max(0, data.max_players - players.length) }).map((_, i) => (
-                <div
-                  key={`empty-${i}`}
-                  className="seat-empty flex min-h-[5.5rem] items-center justify-center text-sm font-semibold text-muted-foreground/70"
-                >
-                  {t("room.emptySeat")}
-                </div>
-              ))}
+              {Array.from({ length: Math.max(0, data.max_players - players.length) }).map(
+                (_, i) => (
+                  <div
+                    key={`empty-${i}`}
+                    className="seat-empty flex min-h-36 items-center justify-center text-sm font-semibold text-muted-foreground/70"
+                  >
+                    {t("room.emptySeat")}
+                  </div>
+                ),
+              )}
             </div>
           </div>
 
@@ -264,7 +307,11 @@ function RoomPage() {
                 min={1}
                 max={maxMafiaFor(Math.max(players.length, MIN_PLAYERS))}
                 disabled={!isHost || busy}
-                onCommit={(v) => guard(() => doSettings({ data: { roomId: data.id, settings: { mafiaCount: v } } }))}
+                onCommit={(v) =>
+                  guard(() =>
+                    doSettings({ data: { roomId: data.id, settings: { mafiaCount: v } } }),
+                  )
+                }
               />
               <SettingSlider
                 label="Night seconds"
@@ -273,7 +320,11 @@ function RoomPage() {
                 max={120}
                 step={5}
                 disabled={!isHost || busy}
-                onCommit={(v) => guard(() => doSettings({ data: { roomId: data.id, settings: { nightSeconds: v } } }))}
+                onCommit={(v) =>
+                  guard(() =>
+                    doSettings({ data: { roomId: data.id, settings: { nightSeconds: v } } }),
+                  )
+                }
               />
               <SettingSlider
                 label="Discussion seconds"
@@ -283,7 +334,9 @@ function RoomPage() {
                 step={10}
                 disabled={!isHost || busy}
                 onCommit={(v) =>
-                  guard(() => doSettings({ data: { roomId: data.id, settings: { discussionSeconds: v } } }))
+                  guard(() =>
+                    doSettings({ data: { roomId: data.id, settings: { discussionSeconds: v } } }),
+                  )
                 }
               />
               <SettingSlider
@@ -294,7 +347,9 @@ function RoomPage() {
                 step={5}
                 disabled={!isHost || busy}
                 onCommit={(v) =>
-                  guard(() => doSettings({ data: { roomId: data.id, settings: { votingSeconds: v } } }))
+                  guard(() =>
+                    doSettings({ data: { roomId: data.id, settings: { votingSeconds: v } } }),
+                  )
                 }
               />
             </div>
@@ -313,7 +368,9 @@ function RoomPage() {
                 disabled={!isHost || busy}
                 onChange={(e) =>
                   guard(() =>
-                    doSettings({ data: { roomId: data.id, settings: { stakeCoins: Number(e.target.value) } } }),
+                    doSettings({
+                      data: { roomId: data.id, settings: { stakeCoins: Number(e.target.value) } },
+                    }),
                   )
                 }
               >
@@ -332,14 +389,18 @@ function RoomPage() {
                 label="Detective"
                 checked={settings.detective}
                 disabled={!isHost || busy}
-                onChange={(v) => guard(() => doSettings({ data: { roomId: data.id, settings: { detective: v } } }))}
+                onChange={(v) =>
+                  guard(() => doSettings({ data: { roomId: data.id, settings: { detective: v } } }))
+                }
               />
               <Toggle
                 id="doctor"
                 label="Doctor"
                 checked={settings.doctor}
                 disabled={!isHost || busy}
-                onChange={(v) => guard(() => doSettings({ data: { roomId: data.id, settings: { doctor: v } } }))}
+                onChange={(v) =>
+                  guard(() => doSettings({ data: { roomId: data.id, settings: { doctor: v } } }))
+                }
               />
               <Toggle
                 id="anon"
@@ -347,7 +408,9 @@ function RoomPage() {
                 checked={settings.anonymousVoting}
                 disabled={!isHost || busy}
                 onChange={(v) =>
-                  guard(() => doSettings({ data: { roomId: data.id, settings: { anonymousVoting: v } } }))
+                  guard(() =>
+                    doSettings({ data: { roomId: data.id, settings: { anonymousVoting: v } } }),
+                  )
                 }
               />
               <Toggle
@@ -385,8 +448,11 @@ function RoomPage() {
                   disabled={busy || !enoughPlayers || !allReady}
                   onClick={() =>
                     guard(async () => {
-                      const res = (await doStart({ data: { roomId: data.id } })) as { gameId: string | null };
-                      if (res.gameId) navigate({ to: "/game/$gameId", params: { gameId: res.gameId } });
+                      const res = (await doStart({ data: { roomId: data.id } })) as {
+                        gameId: string | null;
+                      };
+                      if (res.gameId)
+                        navigate({ to: "/game/$gameId", params: { gameId: res.gameId } });
                     })
                   }
                 >
@@ -401,7 +467,9 @@ function RoomPage() {
                   variant="secondary"
                   className={cn("btn-3d px-8 text-base", me?.is_ready ? "btn-felt" : "btn-gold")}
                   disabled={busy}
-                  onClick={() => guard(() => doReady({ data: { roomId: data.id, ready: !me?.is_ready } }))}
+                  onClick={() =>
+                    guard(() => doReady({ data: { roomId: data.id, ready: !me?.is_ready } }))
+                  }
                 >
                   {me?.is_ready ? t("room.notReady") : t("room.ready")}
                 </Button>
@@ -410,7 +478,10 @@ function RoomPage() {
           </div>
         </div>
 
-        <ChatPanel roomId={data.id} className="h-[60vh] lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]" />
+        <ChatPanel
+          roomId={data.id}
+          className="h-[60vh] lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]"
+        />
       </div>
     </AppShell>
   );
@@ -423,7 +494,10 @@ interface PlayerRow {
   profiles: { username: string; avatar_key: string; frame_key: string; level: number } | null;
 }
 
-const STAKE_OPTIONS = [1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000];
+const STAKE_OPTIONS = [
+  1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000, 5_000_000, 10_000_000, 25_000_000,
+  50_000_000,
+];
 
 function SettingSlider({
   label,

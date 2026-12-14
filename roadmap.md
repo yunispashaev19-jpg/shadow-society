@@ -25,3 +25,7 @@
 - [x] Room stake 1,000–50,000,000 coins (replaces 100 entry fee); winners split pot
 - [x] Profile: all-time winnings + current season winnings (season = calendar month)
 - [x] New players start with 10,000 coins; existing balances unchanged
+- [ ] Improve newcomer guidance and open recent matches from the dashboard
+- [ ] Show stakes before joining public rooms; add loading/error recovery
+- [ ] Add one-tap room invite sharing and an accessible match timer
+- [ ] Add an interactive replay of completed matches with actions, votes and key events

@@ -1,6 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Coins, Sparkles } from "lucide-react";
+import { Coins, History, Sparkles } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { ChatAnalysisPanel } from "@/components/chat-analysis-panel";

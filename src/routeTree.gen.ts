@@ -22,6 +22,7 @@ import { Route as AuthenticatedRoomsRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
 import { Route as AuthenticatedGameGameIdRouteImport } from './routes/_authenticated/game.$gameId'
+import { Route as AuthenticatedReplayGameIdRouteImport } from './routes/_authenticated/replay.$gameId'
 import { Route as AuthenticatedResultsGameIdRouteImport } from './routes/_authenticated/results.$gameId'
 import { Route as AuthenticatedRoomCodeRouteImport } from './routes/_authenticated/room.$code'
 
@@ -90,6 +91,12 @@ const AuthenticatedGameGameIdRoute = AuthenticatedGameGameIdRouteImport.update({
   path: '/game/$gameId',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReplayGameIdRoute =
+  AuthenticatedReplayGameIdRouteImport.update({
+    id: '/replay/$gameId',
+    path: '/replay/$gameId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedResultsGameIdRoute =
   AuthenticatedResultsGameIdRouteImport.update({
     id: '/results/$gameId',
@@ -115,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
   '/game/$gameId': typeof AuthenticatedGameGameIdRoute
+  '/replay/$gameId': typeof AuthenticatedReplayGameIdRoute
   '/results/$gameId': typeof AuthenticatedResultsGameIdRoute
   '/room/$code': typeof AuthenticatedRoomCodeRoute
 }
@@ -131,6 +139,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
   '/game/$gameId': typeof AuthenticatedGameGameIdRoute
+  '/replay/$gameId': typeof AuthenticatedReplayGameIdRoute
   '/results/$gameId': typeof AuthenticatedResultsGameIdRoute
   '/room/$code': typeof AuthenticatedRoomCodeRoute
 }
@@ -149,6 +158,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/shop': typeof AuthenticatedShopRoute
   '/_authenticated/game/$gameId': typeof AuthenticatedGameGameIdRoute
+  '/_authenticated/replay/$gameId': typeof AuthenticatedReplayGameIdRoute
   '/_authenticated/results/$gameId': typeof AuthenticatedResultsGameIdRoute
   '/_authenticated/room/$code': typeof AuthenticatedRoomCodeRoute
 }
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shop'
     | '/game/$gameId'
+    | '/replay/$gameId'
     | '/results/$gameId'
     | '/room/$code'
   fileRoutesByTo: FileRoutesByTo
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shop'
     | '/game/$gameId'
+    | '/replay/$gameId'
     | '/results/$gameId'
     | '/room/$code'
   id:
@@ -200,6 +212,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/shop'
     | '/_authenticated/game/$gameId'
+    | '/_authenticated/replay/$gameId'
     | '/_authenticated/results/$gameId'
     | '/_authenticated/room/$code'
   fileRoutesById: FileRoutesById
@@ -305,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGameGameIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/replay/$gameId': {
+      id: '/_authenticated/replay/$gameId'
+      path: '/replay/$gameId'
+      fullPath: '/replay/$gameId'
+      preLoaderRoute: typeof AuthenticatedReplayGameIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/results/$gameId': {
       id: '/_authenticated/results/$gameId'
       path: '/results/$gameId'
@@ -331,6 +351,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedShopRoute: typeof AuthenticatedShopRoute
   AuthenticatedGameGameIdRoute: typeof AuthenticatedGameGameIdRoute
+  AuthenticatedReplayGameIdRoute: typeof AuthenticatedReplayGameIdRoute
   AuthenticatedResultsGameIdRoute: typeof AuthenticatedResultsGameIdRoute
   AuthenticatedRoomCodeRoute: typeof AuthenticatedRoomCodeRoute
 }
@@ -344,6 +365,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedShopRoute: AuthenticatedShopRoute,
   AuthenticatedGameGameIdRoute: AuthenticatedGameGameIdRoute,
+  AuthenticatedReplayGameIdRoute: AuthenticatedReplayGameIdRoute,
   AuthenticatedResultsGameIdRoute: AuthenticatedResultsGameIdRoute,
   AuthenticatedRoomCodeRoute: AuthenticatedRoomCodeRoute,
 }

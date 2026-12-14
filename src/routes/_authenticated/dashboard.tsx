@@ -1,9 +1,9 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { LayoutGrid, Plus, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Coins, LayoutGrid, Plus, Zap } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { title: "Play — Mafia" },
       { name: "description", content: "Jump into a table, create a room or join with a code." },
       { property: "og:title", content: "Play — Mafia" },
-      { property: "og:description", content: "Jump into a table, create a room or join with a code." },
+      {
+        property: "og:description",
+        content: "Jump into a table, create a room or join with a code.",
+      },
     ],
   }),
   component: Dashboard,
@@ -60,12 +63,13 @@ function Dashboard() {
     queryKey: ["recent-matches", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("match_results")
-        .select("id, role, won, xp_earned, created_at")
+        .select("id, game_id, role, won, xp_earned, pot_won, created_at")
         .eq("user_id", userId!)
         .order("created_at", { ascending: false })
         .limit(6);
+      if (error) throw error;
       return data ?? [];
     },
   });
@@ -80,8 +84,11 @@ function Dashboard() {
         .select("rooms(code, status, current_game_id)")
         .eq("user_id", userId!)
         .maybeSingle();
-      const room = (data as { rooms: { code: string; status: string; current_game_id: string | null } | null } | null)
-        ?.rooms;
+      const room = (
+        data as {
+          rooms: { code: string; status: string; current_game_id: string | null } | null;
+        } | null
+      )?.rooms;
       return room ?? null;
     },
   });
@@ -105,14 +112,19 @@ function Dashboard() {
         <section className="panel mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
             <p className="text-sm font-medium">
-              {active.data.status === "in_game" ? "You have a match in progress" : "You're seated at a table"}
+              {active.data.status === "in_game"
+                ? "You have a match in progress"
+                : "You're seated at a table"}
             </p>
             <p className="text-sm text-muted-foreground">Room {active.data.code}</p>
           </div>
           <Button
             onClick={() =>
               active.data!.status === "in_game" && active.data!.current_game_id
-                ? navigate({ to: "/game/$gameId", params: { gameId: active.data!.current_game_id } })
+                ? navigate({
+                    to: "/game/$gameId",
+                    params: { gameId: active.data!.current_game_id },
+                  })
                 : navigate({ to: "/room/$code", params: { code: active.data!.code } })
             }
           >
@@ -169,7 +181,12 @@ function Dashboard() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="room-name">Room name</Label>
-                <Input id="room-name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+                <Input
+                  id="room-name"
+                  value={name}
+                  maxLength={40}
+                  onChange={(e) => setName(e.target.value)}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="room-size">Max players: {maxPlayers}</Label>
@@ -231,28 +248,84 @@ function Dashboard() {
         </div>
       </section>
 
+      {recent.isSuccess && recent.data.length === 0 && (
+        <section className="card-face mt-6 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex max-w-xl items-start gap-3">
+              <span className="chip-gold grid size-11 shrink-0 place-items-center rounded-full text-primary-foreground">
+                <BookOpen className="size-5" aria-hidden />
+              </span>
+              <div>
+                <h2 className="font-display text-xl">{t("dash.newTitle")}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("dash.newBody")}</p>
+              </div>
+            </div>
+            <Button asChild variant="secondary">
+              <Link to="/how-to-play">
+                {t("dash.learn")}
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <ol className="mt-5 grid gap-2 text-sm sm:grid-cols-3">
+            {[t("dash.stepRole"), t("dash.stepTalk"), t("dash.stepVote")].map((step, index) => (
+              <li key={step} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2.5">
+                <span className="font-mono-label text-xs text-primary">0{index + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <section className="mt-8">
         <h2 className="font-display text-2xl">{t("dash.recent")}</h2>
-        {recent.data && recent.data.length > 0 ? (
+        {recent.isPending ? (
+          <p className="mt-3 text-sm text-muted-foreground">{t("common.loading")}</p>
+        ) : recent.isError ? (
+          <div
+            className="panel mt-4 flex flex-wrap items-center justify-between gap-3 p-4"
+            role="alert"
+          >
+            <p className="text-sm text-muted-foreground">{t("common.loadError")}</p>
+            <Button variant="secondary" size="sm" onClick={() => recent.refetch()}>
+              {t("common.retry")}
+            </Button>
+          </div>
+        ) : recent.data.length > 0 ? (
           <ul className="mt-4 space-y-2">
             {recent.data.map((m) => (
-              <li key={m.id} className="panel flex items-center justify-between p-4">
-                <div>
-                  <span className="text-sm font-semibold capitalize">{m.role}</span>
-                  <span className="ml-2 text-xs text-muted-foreground">
-                    {new Date(m.created_at).toLocaleDateString()}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <span className="text-muted-foreground">+{m.xp_earned} XP</span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                      m.won ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
-                    }`}
-                  >
-                    {m.won ? "Win" : "Loss"}
-                  </span>
-                </div>
+              <li key={m.id}>
+                <Link
+                  to="/results/$gameId"
+                  params={{ gameId: m.game_id }}
+                  aria-label={`${t("dash.viewResults")}: ${m.role}, ${new Date(m.created_at).toLocaleDateString()}`}
+                  className="panel panel-lift flex flex-wrap items-center justify-between gap-3 p-4"
+                >
+                  <div>
+                    <span className="text-sm font-semibold capitalize">{m.role}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      {new Date(m.created_at).toLocaleDateString()}
+                    </span>
+                    {m.pot_won > 0 && (
+                      <span className="mt-1 flex items-center gap-1 text-xs text-primary">
+                        <Coins className="size-3.5 text-warning" aria-hidden />
+                        {t("dash.potWon")}: +{m.pot_won.toLocaleString()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <span className="text-muted-foreground">+{m.xp_earned} XP</span>
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                        m.won ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
+                      }`}
+                    >
+                      {m.won ? "Win" : "Loss"}
+                    </span>
+                    <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>
