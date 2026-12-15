@@ -16,3 +16,4 @@
 - Managed social sign-in uses the generated Lovable helper with a public same-origin return URL; AuthProvider confirms the session before navigating to protected pages.
 - Match transitions update phase and version together with a conditional write before effects; this prevents concurrent polls from resolving the same phase twice.
 - Game-table cards use outlines for actionable and selected states; outlines preserve the raised card shadows.
+- Match replays are built only from persisted game actions and events through a participant-and-ended-gated server function; this keeps playback real without exposing private actions during a live match.

@@ -32,9 +32,15 @@ export const Route = createFileRoute("/_authenticated/replay/$gameId")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Match replay — Mafia" },
-      { name: "description", content: "Replay the actions, votes and turning points of a completed Mafia match." },
+      {
+        name: "description",
+        content: "Replay the actions, votes and turning points of a completed Mafia match.",
+      },
       { property: "og:title", content: "Match replay — Mafia" },
-      { property: "og:description", content: "Replay the actions, votes and turning points of a completed Mafia match." },
+      {
+        property: "og:description",
+        content: "Replay the actions, votes and turning points of a completed Mafia match.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -43,12 +49,14 @@ export const Route = createFileRoute("/_authenticated/replay/$gameId")({
 
 function EntryIcon({ entry }: { entry: ReplayEntry }) {
   const className = "size-5";
-  if (entry.kind === "kill" || entry.kind === "death") return <Skull className={className} aria-hidden />;
+  if (entry.kind === "kill" || entry.kind === "death")
+    return <Skull className={className} aria-hidden />;
   if (entry.kind === "heal") return <HeartPulse className={className} aria-hidden />;
   if (entry.kind === "investigate" || entry.kind === "investigation") {
     return <Eye className={className} aria-hidden />;
   }
-  if (entry.kind === "vote" || entry.kind === "lynch") return <Vote className={className} aria-hidden />;
+  if (entry.kind === "vote" || entry.kind === "lynch")
+    return <Vote className={className} aria-hidden />;
   if (entry.kind === "end") return <Flag className={className} aria-hidden />;
   if (entry.phase === "night") return <Moon className={className} aria-hidden />;
   return <Sun className={className} aria-hidden />;
@@ -117,14 +125,20 @@ function ReplayPage() {
   };
 
   const describe = (entry: ReplayEntry) => {
-    const actor = entry.actorId ? (playerById.get(entry.actorId)?.username ?? t("replay.unknown")) : "";
-    const target = entry.targetId ? (playerById.get(entry.targetId)?.username ?? t("replay.unknown")) : "";
+    const actor = entry.actorId
+      ? (playerById.get(entry.actorId)?.username ?? t("replay.unknown"))
+      : "";
+    const target = entry.targetId
+      ? (playerById.get(entry.targetId)?.username ?? t("replay.unknown"))
+      : "";
     if (entry.source === "event") return entry.message ?? t("replay.phaseEvent");
     if (entry.kind === "kill") return t("replay.action.kill", { actor, target });
     if (entry.kind === "heal") return t("replay.action.heal", { actor, target });
     if (entry.kind === "investigate") return t("replay.action.investigate", { actor, target });
     if (entry.kind === "vote") {
-      return entry.targetId ? t("replay.action.vote", { actor, target }) : t("replay.action.abstain", { actor });
+      return entry.targetId
+        ? t("replay.action.vote", { actor, target })
+        : t("replay.action.abstain", { actor });
     }
     return t("replay.phaseEvent");
   };
@@ -167,7 +181,9 @@ function ReplayPage() {
                   {t("game.round", { n: current.round })} · {phaseLabel(current.phase)} ·{" "}
                   {new Date(current.at).toLocaleTimeString()}
                 </p>
-                <h2 className="mt-2 font-display text-2xl leading-tight sm:text-3xl">{describe(current)}</h2>
+                <h2 className="mt-2 font-display text-2xl leading-tight sm:text-3xl">
+                  {describe(current)}
+                </h2>
               </div>
             </div>
           </section>
@@ -197,7 +213,9 @@ function ReplayPage() {
                         frameKey={player.frameKey}
                         dimmed={isEliminated}
                       />
-                      <span className="w-full truncate text-sm font-semibold">{player.username}</span>
+                      <span className="w-full truncate text-sm font-semibold">
+                        {player.username}
+                      </span>
                       <span className={cn("text-xs capitalize", ROLE_META[player.role].tokenClass)}>
                         {player.role}
                       </span>
@@ -224,7 +242,9 @@ function ReplayPage() {
                       }}
                       className={cn(
                         "flex w-full items-start gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-2",
-                        index === currentIndex ? "bg-surface-2 text-foreground" : "text-muted-foreground",
+                        index === currentIndex
+                          ? "bg-surface-2 text-foreground"
+                          : "text-muted-foreground",
                       )}
                     >
                       <span className="mt-0.5 shrink-0 text-primary">
@@ -258,7 +278,10 @@ function ReplayPage() {
                 >
                   <ArrowLeft />
                 </Button>
-                <Button onClick={togglePlayback} aria-label={playing ? t("replay.pause") : t("replay.play")}>
+                <Button
+                  onClick={togglePlayback}
+                  aria-label={playing ? t("replay.pause") : t("replay.play")}
+                >
                   {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
                   {playing ? t("replay.pause") : t("replay.play")}
                 </Button>

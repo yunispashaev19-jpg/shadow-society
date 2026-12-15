@@ -35,7 +35,10 @@ export interface MatchReplay {
 }
 
 /** Rebuilds eliminations as they stood immediately after the selected entry. */
-export function eliminatedPlayerIds(entries: readonly ReplayEntry[], selectedIndex: number): Set<string> {
+export function eliminatedPlayerIds(
+  entries: readonly ReplayEntry[],
+  selectedIndex: number,
+): Set<string> {
   const eliminated = new Set<string>();
   for (let i = 0; i <= selectedIndex; i++) {
     const entry = entries[i];

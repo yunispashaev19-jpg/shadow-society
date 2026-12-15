@@ -91,7 +91,9 @@ export const updateProfile = createServerFn({ method: "POST" })
     }
 
     if (data.username) {
-      const { data: renamed, error } = await context.supabase.rpc("change_nickname", { _nickname: data.username });
+      const { data: renamed, error } = await context.supabase.rpc("change_nickname", {
+        _nickname: data.username,
+      });
       if (error) throw new Error(error.message);
       if (!data.avatarKey && !data.frameKey) return renamed;
     }
@@ -106,7 +108,10 @@ export const updateProfile = createServerFn({ method: "POST" })
       .eq("id", context.userId)
       .select("*")
       .single();
-    if (error) throw new Error(error.message.includes("profiles_username_key") ? "That username is taken." : error.message);
+    if (error)
+      throw new Error(
+        error.message.includes("profiles_username_key") ? "That username is taken." : error.message,
+      );
     return updated;
   });
 
@@ -250,27 +255,35 @@ export const getMatchReplay = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [gameResult, rosterResult, resultsResult, actionsResult, eventsResult] = await Promise.all([
-      supabaseAdmin
-        .from("games")
-        .select("id, round, winner, created_at, ended_at, phase")
-        .eq("id", data.gameId)
-        .single(),
-      supabaseAdmin.from("game_players").select("user_id, seat").eq("game_id", data.gameId).order("seat"),
-      supabaseAdmin.from("match_results").select("user_id, role, survived").eq("game_id", data.gameId),
-      supabaseAdmin
-        .from("game_actions")
-        .select("id, actor_id, target_id, kind, phase, round, created_at")
-        .eq("game_id", data.gameId)
-        .order("created_at", { ascending: true })
-        .limit(2000),
-      supabaseAdmin
-        .from("game_events")
-        .select("id, audience, kind, message, payload, phase, round, created_at")
-        .eq("game_id", data.gameId)
-        .order("created_at", { ascending: true })
-        .limit(2000),
-    ]);
+    const [gameResult, rosterResult, resultsResult, actionsResult, eventsResult] =
+      await Promise.all([
+        supabaseAdmin
+          .from("games")
+          .select("id, round, winner, created_at, ended_at, phase")
+          .eq("id", data.gameId)
+          .single(),
+        supabaseAdmin
+          .from("game_players")
+          .select("user_id, seat")
+          .eq("game_id", data.gameId)
+          .order("seat"),
+        supabaseAdmin
+          .from("match_results")
+          .select("user_id, role, survived")
+          .eq("game_id", data.gameId),
+        supabaseAdmin
+          .from("game_actions")
+          .select("id, actor_id, target_id, kind, phase, round, created_at")
+          .eq("game_id", data.gameId)
+          .order("created_at", { ascending: true })
+          .limit(2000),
+        supabaseAdmin
+          .from("game_events")
+          .select("id, audience, kind, message, payload, phase, round, created_at")
+          .eq("game_id", data.gameId)
+          .order("created_at", { ascending: true })
+          .limit(2000),
+      ]);
 
     if (
       gameResult.error ||
@@ -293,20 +306,24 @@ export const getMatchReplay = createServerFn({ method: "POST" })
     if (profilesError) throw new Error("Could not load this replay.");
 
     const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
-    const resultById = new Map((resultsResult.data ?? []).map((result) => [result.user_id, result]));
+    const resultById = new Map(
+      (resultsResult.data ?? []).map((result) => [result.user_id, result]),
+    );
     const players: ReplayPlayer[] = (rosterResult.data ?? []).flatMap((player) => {
       const result = resultById.get(player.user_id);
       if (!result) return [];
       const profile = profileById.get(player.user_id);
-      return [{
-        userId: player.user_id,
-        username: profile?.username ?? "Player",
-        avatarKey: profile?.avatar_key ?? "ash",
-        frameKey: profile?.frame_key ?? "none",
-        role: result.role as Role,
-        survived: result.survived,
-        seat: player.seat,
-      }];
+      return [
+        {
+          userId: player.user_id,
+          username: profile?.username ?? "Player",
+          avatarKey: profile?.avatar_key ?? "ash",
+          frameKey: profile?.frame_key ?? "none",
+          role: result.role as Role,
+          survived: result.survived,
+          seat: player.seat,
+        },
+      ];
     });
 
     const actionEntries: ReplayEntry[] = (actionsResult.data ?? []).map((action) => ({
@@ -325,11 +342,12 @@ export const getMatchReplay = createServerFn({ method: "POST" })
         typeof event.payload === "object" && event.payload !== null && !Array.isArray(event.payload)
           ? (event.payload as Record<string, unknown>)
           : {};
-      const payloadTarget = typeof payload["userId"] === "string"
-        ? payload["userId"]
-        : typeof payload["targetId"] === "string"
-          ? payload["targetId"]
-          : null;
+      const payloadTarget =
+        typeof payload["userId"] === "string"
+          ? payload["userId"]
+          : typeof payload["targetId"] === "string"
+            ? payload["targetId"]
+            : null;
       return {
         id: `event-${event.id}`,
         at: event.created_at,
@@ -457,7 +475,8 @@ export const analyzeMatchChat = createServerFn({ method: "POST" })
       .select("id, phase, winner")
       .eq("id", data.gameId)
       .maybeSingle();
-    if (!game || game.phase !== "ended") throw new Error("Chat can only be analysed after the match ends.");
+    if (!game || game.phase !== "ended")
+      throw new Error("Chat can only be analysed after the match ends.");
 
     const { data: cached } = await supabaseAdmin
       .from("match_chat_analyses")
@@ -484,7 +503,8 @@ export const analyzeMatchChat = createServerFn({ method: "POST" })
       player: (m.profiles as { username: string } | null)?.username ?? "unknown",
       content: m.content,
     }));
-    if (lines.length < 3) throw new Error("There isn't enough table talk in this match to analyse.");
+    if (lines.length < 3)
+      throw new Error("There isn't enough table talk in this match to analyse.");
 
     let analysis;
     try {
@@ -505,7 +525,12 @@ export const analyzeMatchChat = createServerFn({ method: "POST" })
     const { data: saved, error } = await supabaseAdmin
       .from("match_chat_analyses")
       .upsert(
-        { game_id: data.gameId, requested_by: context.userId, message_count: lines.length, analysis },
+        {
+          game_id: data.gameId,
+          requested_by: context.userId,
+          message_count: lines.length,
+          analysis,
+        },
         { onConflict: "game_id", ignoreDuplicates: false },
       )
       .select("*")
